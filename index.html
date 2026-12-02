@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TaskFlow 3.5</title>
+  <title>TaskFlow 3.6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <meta name="theme-color" content="#020617">
   <style>
@@ -46,7 +46,7 @@
       <div class="w-6 h-6 rounded bg-slate-100 text-slate-950 flex items-center justify-center text-[10px] font-bold tracking-widest">TF</div>
       <div class="flex items-baseline space-x-1.5">
         <h1 class="text-sm font-bold text-slate-100 tracking-tight">TaskFlow</h1>
-        <span class="text-[10px] font-mono font-semibold text-slate-400">3.5</span>
+        <span class="text-[10px] font-mono font-semibold text-slate-400">3.6</span>
       </div>
     </div>
 
@@ -281,7 +281,7 @@
         <div id="filterClientRow" class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar text-[11px] pt-0.5 border-t border-slate-800/80"></div>
       </div>
 
-      <!-- 一覧リスト（未完了が上、完了済みは底の方に濃いグレーカードで表示） -->
+      <!-- 一覧リスト -->
       <div id="fullTaskList" class="p-3.5 space-y-2 flex-1 overflow-y-auto pb-20"></div>
 
       <!-- 下部アクションバー -->
@@ -304,7 +304,7 @@
       <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
         <div>
           <h2 class="text-xs font-bold text-slate-100">ルーティンタスク（周期別一覧）</h2>
-          <p class="text-[10px] text-slate-400 mt-0.5">タップ: 編集 / 長押し: 集中タイマー</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">日次0時・週次日曜・月次28日に翌ターム分を自動追加</p>
         </div>
         <button
           type="button"
@@ -359,7 +359,6 @@
           <div id="editCatGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
         </div>
 
-        <!-- クライアント（「仕事タスク」選択時のみ表示） -->
         <div id="editClientSection" class="p-2.5 bg-slate-950 border border-blue-900/50 rounded-xl space-y-1.5">
           <label class="block text-[11px] font-bold text-blue-300">クライアント</label>
           <div id="editClientGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
@@ -797,6 +796,13 @@
       return found ? found.label === '仕事タスク' : false;
     }
 
+    function normalizeCategoryId(catVal) {
+      if (!catVal) return categories[0].id;
+      if (categories.some(c => c.id === catVal)) return catVal;
+      const byLabel = categories.find(c => c.label === catVal);
+      return byLabel ? byLabel.id : categories[0].id;
+    }
+
     function saveCategories() {
       localStorage.setItem('taskflow_categories_v3', JSON.stringify(categories));
       if (!categories.some(c => c.id === selectedQuickCat)) selectedQuickCat = categories[0].id;
@@ -842,13 +848,108 @@
     let selectedQuickClient = clients[0] || '川重';
     let selectedQuickRepeat = 'none';
     let selectedNewCatColor = 'blue';
-    // 「一覧・検索」の初期表示は「今日」が〆切のタブ
     let filterDate = 'today';
     let filterCat = 'all';
     let filterClient = 'all';
     let searchKeyword = '';
     let expandedTaskIds = new Set();
     let syncTimeout = null;
+
+    // ==================== 切り替わりタイミングでの繰り返しタスク自動生成 ＆ サーバー同期 ====================
+    function calculateNextTermDueDate(baseDateStr, repeatType) {
+      const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
+      if (repeatType === 'daily') base.setDate(base.getDate() + 1);
+      else if (repeatType === 'weekly') base.setDate(base.getDate() + 7);
+      else if (repeatType === 'monthly') base.setMonth(base.getMonth() + 1);
+      return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+    }
+
+    // ローカル側でも日次0時・週次日曜・月次28日の切り替わりをチェックして翌ターム期日分を追加
+    function checkLocalRecurringRollover() {
+      const now = new Date();
+      const todayStr = getDateOffsetString(0);
+      const lastRolloverDate = localStorage.getItem('taskflow_last_rollover_date');
+      if (lastRolloverDate === todayStr) return false;
+
+      const dayOfWeek = now.getDay(); // 0: 日曜
+      const dayOfMonth = now.getDate(); // 28日
+
+      const existingKeys = new Set();
+      const templateByKey = {};
+
+      tasks.forEach(t => {
+        if (!t.repeat || t.repeat === 'none') return;
+        const due = t.dueDate || todayStr;
+        existingKeys.add(`${t.title}|${t.repeat}|${due}`);
+        const groupKey = `${t.title}|${t.repeat}`;
+        if (!templateByKey[groupKey] || due >= (templateByKey[groupKey].dueDate || '')) {
+          templateByKey[groupKey] = t;
+        }
+      });
+
+      let added = false;
+      Object.keys(templateByKey).forEach(groupKey => {
+        const tpl = templateByKey[groupKey];
+        const shouldGenerate =
+          tpl.repeat === 'daily' ||
+          (tpl.repeat === 'weekly' && dayOfWeek === 0) ||
+          (tpl.repeat === 'monthly' && dayOfMonth === 28);
+
+        if (!shouldGenerate) return;
+
+        const nextDue = calculateNextTermDueDate(tpl.dueDate || todayStr, tpl.repeat);
+        const key = `${tpl.title}|${tpl.repeat}|${nextDue}`;
+        if (existingKeys.has(key)) return;
+
+        existingKeys.add(key);
+        tasks.unshift({
+          id: 'task_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          title: tpl.title,
+          category: tpl.category,
+          client: tpl.client || '',
+          dueDate: nextDue,
+          completed: false,
+          createdAt: todayStr,
+          repeat: tpl.repeat,
+          memo: tpl.memo || '',
+          url: tpl.url || ''
+        });
+        added = true;
+      });
+
+      localStorage.setItem('taskflow_last_rollover_date', todayStr);
+      if (added) {
+        localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+      }
+      return added;
+    }
+
+    // 起動時にGASの「最新版」シート（0時トリガーで自動生成された行を含む）を取得してマージ
+    async function fetchLatestFromServer() {
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        const json = await res.json();
+        if (json && json.status === 'ok' && Array.isArray(json.tasks) && json.tasks.length > 0) {
+          const normalized = json.tasks.map(t => ({
+            ...t,
+            category: normalizeCategoryId(t.category)
+          }));
+
+          // サーバー上の新規生成タスクを取り込みつつローカル状態と統合
+          const localMap = new Map(tasks.map(t => [t.id, t]));
+          normalized.forEach(st => {
+            if (!localMap.has(st.id)) {
+              localMap.set(st.id, st);
+            }
+          });
+          tasks = Array.from(localMap.values());
+          localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+          renderAll();
+        }
+      } catch (e) {
+        // オフラインやCORS制約時はローカルの切り替わり判定で補完済み
+      }
+    }
 
     // ==================== タップ（編集）＆ 長押し（集中タイマー）判定 ====================
     let pressTimer = null;
@@ -899,7 +1000,7 @@
       }
     };
 
-    // ==================== クライアント選択UI制御（入力フォーム & 一覧絞り込み） ====================
+    // ==================== クライアント選択UI制御 ====================
     function renderClientControls() {
       const quickSection = document.getElementById('quickClientSection');
       const quickGroup = document.getElementById('quickClientGroup');
@@ -1298,14 +1399,6 @@
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function calculateNextDueDate(baseDateStr, repeatType) {
-      const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
-      if (repeatType === 'daily') base.setDate(base.getDate() + 1);
-      else if (repeatType === 'weekly') base.setDate(base.getDate() + 7);
-      else if (repeatType === 'monthly') base.setMonth(base.getMonth() + 1);
-      return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
     }
 
     function formatShortDate(dateStr) {
@@ -1843,9 +1936,9 @@
       document.getElementById('routineBadge').textContent = activeRoutineCount;
 
       const groups = [
-        { key: 'daily', title: '毎日', desc: '完了すると翌日分を自動生成' },
-        { key: 'weekly', title: '毎週', desc: '完了すると1週間後分を自動生成' },
-        { key: 'monthly', title: '毎月', desc: '完了すると翌月分を自動生成' }
+        { key: 'daily', title: '毎日', desc: '毎日0時に翌日分を自動追加' },
+        { key: 'weekly', title: '毎週', desc: '毎週日曜0時に翌週分を自動追加' },
+        { key: 'monthly', title: '毎月', desc: '毎月28日0時に翌月分を自動追加' }
       ];
 
       container.innerHTML = groups.map(group => {
@@ -1885,7 +1978,6 @@
       }).join('');
     }
 
-    // 完了済みカードはダーク背景と調和する濃いグレー（bg-zinc-900/65 border-zinc-800/80）へ切り替え
     function renderTaskRowCard(task) {
       const catInfo = getCategoryInfo(task.category);
       const style = catInfo.theme;
@@ -2047,32 +2139,13 @@
       return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
     }
 
+    // 完了チェック時はステータス変更のみ（翌ターム分は日次0時・週次日曜・月次28日に自動追加）
     window.toggleComplete = function(id) {
       const t = tasks.find(item => item.id === id);
       if (!t) return;
 
-      const becomingCompleted = !t.completed;
-      t.completed = becomingCompleted;
-
-      if (becomingCompleted && t.repeat && t.repeat !== 'none') {
-        const nextDue = calculateNextDueDate(t.dueDate, t.repeat);
-        const nextTask = {
-          id: 'task_' + Date.now(),
-          title: t.title,
-          category: t.category,
-          client: t.client || '',
-          dueDate: nextDue,
-          completed: false,
-          createdAt: getDateOffsetString(0),
-          repeat: t.repeat,
-          memo: t.memo || '',
-          url: t.url || ''
-        };
-        tasks.unshift(nextTask);
-        saveAndSync(`完了処理＆次回分（${nextDue}）を自動生成しました`);
-      } else {
-        saveAndSync(becomingCompleted ? 'タスクを完了にしました' : '未完了に戻しました');
-      }
+      t.completed = !t.completed;
+      saveAndSync(t.completed ? 'タスクを完了にしました' : '未完了に戻しました');
     };
 
     window.deleteTask = function(id) {
@@ -2129,7 +2202,6 @@
       });
     });
 
-    // LINE共有ボタン
     document.getElementById('shareLineBtn').addEventListener('click', () => {
       const today = getDateOffsetString(0);
       const tomorrow = getDateOffsetString(1);
@@ -2156,10 +2228,23 @@
     });
 
     document.getElementById('quickDueDate').value = getDateOffsetString(0);
+    const hasRolledOver = checkLocalRecurringRollover();
     renderCategoryControls();
     renderClientControls();
     renderFilterClientRow();
     renderAll();
+
+    if (hasRolledOver) {
+      saveAndSync();
+    }
+    fetchLatestFromServer();
+
+    // ブラウザを開いたまま0時をまたいだ場合も検知
+    setInterval(() => {
+      if (checkLocalRecurringRollover()) {
+        saveAndSync('新しい周期の繰り返しタスクを追加しました');
+      }
+    }, 60000);
   </script>
 </body>
 </html>
