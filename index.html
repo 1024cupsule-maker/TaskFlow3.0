@@ -117,7 +117,7 @@
       <div class="p-3.5 flex-1 flex flex-col justify-start">
         <div class="flex items-center justify-between mb-2 px-0.5">
           <span class="text-[11px] font-semibold text-slate-400 tracking-wide uppercase">直近・優先タスク（最大8件）</span>
-          <span class="text-[10px] text-slate-500">タップ: タイマー / 長押し: 編集</span>
+          <span class="text-[10px] text-slate-500">タップ: 編集 / 長押し: タイマー</span>
         </div>
 
         <div id="priorityGrid" class="grid grid-cols-2 grid-rows-4 gap-2 flex-1 min-h-[250px] max-h-[330px]"></div>
@@ -292,7 +292,7 @@
       <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
         <div>
           <h2 class="text-xs font-bold text-slate-100">ルーティンタスク（周期別一覧）</h2>
-          <p class="text-[10px] text-slate-400 mt-0.5">完了チェックで次回期日が自動生成されます / 長押しで周期変更</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">タップ: 編集 / 長押し: 集中タイマー</p>
         </div>
         <button
           type="button"
@@ -313,7 +313,7 @@
 
   </div>
 
-  <!-- ==================== タスク編集モーダル（長押しで起動） ==================== -->
+  <!-- ==================== タスク編集モーダル（1タップで起動） ==================== -->
   <div id="editTaskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-[2px]">
     <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col max-h-[90dvh]">
       
@@ -423,7 +423,7 @@
     </div>
   </div>
 
-  <!-- ==================== フォーカス・ポモドーロタイマー画面（全画面オーバーレイ） ==================== -->
+  <!-- ==================== フォーカス・ポモドーロタイマー画面（長押しで起動） ==================== -->
   <div id="focusTimerOverlay" class="fixed inset-0 z-50 hidden flex-col justify-between bg-black text-slate-100">
     
     <!-- 上部ナビゲーションバー（左：戻る / 右：5分単位時間変更タブ） -->
@@ -778,7 +778,7 @@
     let expandedTaskIds = new Set();
     let syncTimeout = null;
 
-    // ==================== 長押し（ロングプレス）＆ タップ判定 ====================
+    // ==================== タップ（編集）＆ 長押し（集中タイマー）判定 ====================
     let pressTimer = null;
     let isLongPressTriggered = false;
     let pressStartPos = { x: 0, y: 0 };
@@ -792,7 +792,7 @@
       pressTimer = setTimeout(() => {
         isLongPressTriggered = true;
         if (navigator.vibrate) navigator.vibrate(25);
-        openEditTaskModal(taskId);
+        startFocusTimerForTask(taskId);
       }, 480);
     };
 
@@ -817,8 +817,8 @@
         isLongPressTriggered = false;
         return;
       }
-      // 短いタップならタイマー起動
-      startFocusTimerForTask(taskId);
+      // 短いタップならタスク編集モーダル起動
+      openEditTaskModal(taskId);
     };
 
     window.handleTaskPressCancel = function() {
@@ -1270,6 +1270,7 @@
       if (expandedTaskIds.has(taskId)) expandedTaskIds.delete(taskId);
       else expandedTaskIds.add(taskId);
       renderFullList();
+      renderRoutineList();
     };
 
     // 設定モーダル
@@ -1470,19 +1471,19 @@
           const hasRepeat = task.repeat && task.repeat !== 'none';
 
           html += `
-            <div class="relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${style.cardBg} hover:border-amber-500/60 transition-all group">
+            <div class="relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${style.cardBg} hover:border-slate-500/80 transition-all group">
               <div class="absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}"></div>
               
-              <!-- 短押しでタイマー起動 / 長押しで編集モーダル起動 -->
+              <!-- 短押しで編集モーダル起動 / 長押し（右クリック）で集中タイマー起動 -->
               <div
                 onpointerdown="handleTaskPressStart(event, '${task.id}')"
                 onpointermove="handleTaskPressMove(event)"
                 onpointerup="handleTaskPressEnd(event, '${task.id}')"
                 onpointercancel="handleTaskPressCancel()"
-                oncontextmenu="event.preventDefault(); openEditTaskModal('${task.id}')"
+                oncontextmenu="event.preventDefault(); startFocusTimerForTask('${task.id}')"
                 class="min-w-0 flex-1 pl-1 pr-1.5 cursor-pointer"
               >
-                <div class="text-xs font-semibold text-slate-100 group-hover:text-amber-300 truncate leading-snug transition-colors">${escapeHtml(task.title)}</div>
+                <div class="text-xs font-semibold text-slate-100 group-hover:text-white truncate leading-snug transition-colors">${escapeHtml(task.title)}</div>
                 <div class="flex items-center space-x-1 mt-0.5">
                   <span class="text-[9px] font-bold px-1.5 py-0.2 rounded ${isUrgent ? 'bg-rose-600 text-white' : style.badge}">
                     ${dateLabel}
@@ -1610,7 +1611,7 @@
       }).join('');
     }
 
-    // 一覧・ルーティン共通のタスク行カードHTML生成
+    // 一覧・ルーティン共通のタスク行カードHTML生成（「タイマー」ボタン非表示 / タップで編集 / 長押しでタイマー）
     function renderTaskRowCard(task) {
       const catInfo = getCategoryInfo(task.category);
       const style = catInfo.theme;
@@ -1635,8 +1636,8 @@
                   onpointermove="handleTaskPressMove(event)"
                   onpointerup="handleTaskPressEnd(event, '${task.id}')"
                   onpointercancel="handleTaskPressCancel()"
-                  oncontextmenu="event.preventDefault(); openEditTaskModal('${task.id}')"
-                  class="text-sm font-medium cursor-pointer hover:text-amber-300 transition-colors ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'} break-words"
+                  oncontextmenu="event.preventDefault(); startFocusTimerForTask('${task.id}')"
+                  class="text-sm font-medium cursor-pointer hover:text-white transition-colors ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'} break-words"
                 >
                   ${escapeHtml(task.title)}
                 </div>
@@ -1651,18 +1652,6 @@
                       </svg>
                       <span>${REPEAT_LABELS[task.repeat]}</span>
                     </span>
-                  ` : ''}
-                  ${!task.completed ? `
-                    <button
-                      type="button"
-                      onclick="startFocusTimerForTask('${task.id}')"
-                      class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/70 text-amber-300 border border-amber-700/60 transition-colors"
-                    >
-                      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <span>タイマー</span>
-                    </button>
                   ` : ''}
                   <button
                     type="button"
@@ -1846,7 +1835,7 @@
       });
     });
 
-    // LINE共有ボタン（ご指定の「■今日のタスク / ■明日のタスク（タスク名のみ）」フォーマット）
+    // LINE共有ボタン
     document.getElementById('shareLineBtn').addEventListener('click', () => {
       const today = getDateOffsetString(0);
       const tomorrow = getDateOffsetString(1);
