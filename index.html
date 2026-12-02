@@ -265,10 +265,10 @@
           </button>
         </div>
 
-        <!-- 期間フィルター -->
+        <!-- 期間フィルター（初期選択：「今日」） -->
         <div class="flex space-x-1.5 overflow-x-auto no-scrollbar text-xs">
-          <button class="f-date-btn px-3 py-1 rounded-md font-semibold bg-slate-100 text-slate-950 shrink-0" data-date="all">すべて</button>
-          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="today">今日</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="all">すべて</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-semibold bg-slate-100 text-slate-950 shrink-0" data-date="today">今日</button>
           <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="tomorrow">明日</button>
           <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="week">今週</button>
           <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="month">今月</button>
@@ -278,19 +278,17 @@
         <div id="filterCatGroup" class="flex space-x-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
 
         <!-- クライアント絞り込みタブ（動的生成） -->
-        <div id="filterClientRow" class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar text-[11px] pt-0.5 border-t border-slate-800/80">
-          <!-- JSで「クライアント: 全件 / 川重 / MCO / UG / 村田 / 事務 / その他」を描画 -->
-        </div>
+        <div id="filterClientRow" class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar text-[11px] pt-0.5 border-t border-slate-800/80"></div>
       </div>
 
-      <!-- 一覧リスト -->
+      <!-- 一覧リスト（未完了が上、完了済みは底の方に濃いグレーカードで表示） -->
       <div id="fullTaskList" class="p-3.5 space-y-2 flex-1 overflow-y-auto pb-20"></div>
 
       <!-- 下部アクションバー -->
       <div class="bg-slate-900 border-t border-slate-800 px-4 py-2.5 flex items-center justify-between">
         <label class="flex items-center space-x-2 text-xs text-slate-400 cursor-pointer">
-          <input type="checkbox" id="showCompletedCheck" onchange="renderAll()" class="rounded border-slate-600 bg-slate-800 text-slate-100 focus:ring-slate-400">
-          <span>完了済みを表示</span>
+          <input type="checkbox" id="showCompletedCheck" checked onchange="renderAll()" class="rounded border-slate-600 bg-slate-800 text-slate-100 focus:ring-slate-400">
+          <span>完了済みを下に表示</span>
         </label>
         <button id="shareLineBtn" class="bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-semibold px-3.5 py-1.5 rounded-md shadow-sm transition-colors flex items-center space-x-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -585,7 +583,6 @@
         </button>
       </div>
 
-      <!-- 3タブ構成：通知 / タスク項目 / クライアント -->
       <div class="grid grid-cols-3 border-b border-slate-800 text-xs font-semibold bg-slate-900">
         <button id="setTabNotify" onclick="switchSettingsTab('notify')" class="py-2.5 border-b-2 border-slate-100 text-slate-100 flex items-center justify-center space-x-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -608,7 +605,6 @@
       </div>
 
       <div class="p-4 overflow-y-auto flex-1">
-        <!-- パネル1: 通知 -->
         <div id="settingsPanelNotify" class="space-y-4">
           <div class="flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
             <div>
@@ -683,7 +679,6 @@
           </button>
         </div>
 
-        <!-- パネル2: タスク項目（カテゴリ管理） -->
         <div id="settingsPanelCategories" class="hidden space-y-5">
           <div>
             <h3 class="text-xs font-bold text-slate-300 mb-2">タスク項目の種類を追加</h3>
@@ -719,7 +714,6 @@
           </div>
         </div>
 
-        <!-- パネル3: クライアント管理（「仕事タスク」用） -->
         <div id="settingsPanelClients" class="hidden space-y-5">
           <div>
             <h3 class="text-xs font-bold text-slate-300 mb-1">クライアントを追加</h3>
@@ -848,7 +842,8 @@
     let selectedQuickClient = clients[0] || '川重';
     let selectedQuickRepeat = 'none';
     let selectedNewCatColor = 'blue';
-    let filterDate = 'all';
+    // 「一覧・検索」の初期表示は「今日」が〆切のタブ
+    let filterDate = 'today';
     let filterCat = 'all';
     let filterClient = 'all';
     let searchKeyword = '';
@@ -1467,7 +1462,7 @@
       renderRoutineList();
     };
 
-    // ==================== 設定モーダル制御（通知 / タスク項目 / クライアント） ====================
+    // ==================== 設定モーダル制御 ====================
     function initNotifyHourOptions() {
       const hourSelect = document.getElementById('notifyHour');
       let options = '';
@@ -1778,7 +1773,6 @@
         if (!showCompleted && t.completed) return false;
         if (filterCat !== 'all' && t.category !== filterCat) return false;
 
-        // クライアントタブでの絞り込み
         if (filterClient !== 'all') {
           if (!isWorkTaskCategory(t.category) || t.client !== filterClient) return false;
         }
@@ -1808,25 +1802,45 @@
           return t.dueDate && t.dueDate.slice(0, 7) === today.slice(0, 7);
         }
         return true;
-      }).sort((a, b) => {
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31');
       });
+
+      const activeItems = filtered
+        .filter(t => !t.completed)
+        .sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+
+      const completedItems = filtered
+        .filter(t => t.completed)
+        .sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
 
       document.getElementById('totalBadge').textContent = tasks.filter(t => !t.completed).length;
 
-      if (filtered.length === 0) {
+      if (activeItems.length === 0 && completedItems.length === 0) {
         listEl.innerHTML = `<div class="text-center py-16 text-xs text-slate-500">該当するタスク・ナレッジはありません</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(task => renderTaskRowCard(task)).join('');
+      let html = activeItems.map(task => renderTaskRowCard(task)).join('');
+
+      if (completedItems.length > 0) {
+        html += `
+          <div class="pt-3 mt-3 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[10px] font-semibold text-zinc-500 tracking-wider">完了済み（${completedItems.length}件）</span>
+            </div>
+            ${completedItems.map(task => renderTaskRowCard(task)).join('')}
+          </div>
+        `;
+      }
+
+      listEl.innerHTML = html;
     }
 
     function renderRoutineList() {
       const container = document.getElementById('routineListContainer');
-      const routineTasks = tasks.filter(t => !t.completed && t.repeat && t.repeat !== 'none');
-      document.getElementById('routineBadge').textContent = routineTasks.length;
+      const showCompleted = document.getElementById('showCompletedCheck').checked;
+      const allRoutineTasks = tasks.filter(t => t.repeat && t.repeat !== 'none');
+      const activeRoutineCount = allRoutineTasks.filter(t => !t.completed).length;
+      document.getElementById('routineBadge').textContent = activeRoutineCount;
 
       const groups = [
         { key: 'daily', title: '毎日', desc: '完了すると翌日分を自動生成' },
@@ -1835,9 +1849,15 @@
       ];
 
       container.innerHTML = groups.map(group => {
-        const items = routineTasks
-          .filter(t => t.repeat === group.key)
+        const groupItems = allRoutineTasks.filter(t => t.repeat === group.key && (showCompleted || !t.completed));
+        const activeItems = groupItems
+          .filter(t => !t.completed)
           .sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+        const completedItems = groupItems
+          .filter(t => t.completed)
+          .sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+
+        const hasAny = activeItems.length > 0 || completedItems.length > 0;
 
         return `
           <div class="space-y-2">
@@ -1845,14 +1865,15 @@
               <div class="flex items-center space-x-2">
                 <span class="w-1.5 h-3.5 rounded-full bg-slate-200"></span>
                 <h3 class="text-xs font-bold text-slate-100">${group.title}</h3>
-                <span class="text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded">${items.length}</span>
+                <span class="text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded">${activeItems.length}</span>
               </div>
               <span class="text-[10px] text-slate-500">${group.desc}</span>
             </div>
 
-            ${items.length > 0 ? `
+            ${hasAny ? `
               <div class="space-y-2">
-                ${items.map(task => renderTaskRowCard(task)).join('')}
+                ${activeItems.map(task => renderTaskRowCard(task)).join('')}
+                ${completedItems.map(task => renderTaskRowCard(task)).join('')}
               </div>
             ` : `
               <div class="py-4 px-3 rounded-lg border border-dashed border-slate-800 bg-slate-900/30 text-center text-[11px] text-slate-500">
@@ -1864,6 +1885,7 @@
       }).join('');
     }
 
+    // 完了済みカードはダーク背景と調和する濃いグレー（bg-zinc-900/65 border-zinc-800/80）へ切り替え
     function renderTaskRowCard(task) {
       const catInfo = getCategoryInfo(task.category);
       const style = catInfo.theme;
@@ -1872,16 +1894,32 @@
       const isExpanded = expandedTaskIds.has(task.id);
       const showClient = isWorkTaskCategory(task.category) && task.client;
 
+      const cardContainerClass = task.completed
+        ? 'relative overflow-hidden bg-zinc-900/65 rounded-lg border border-zinc-800/80 transition-colors'
+        : 'relative overflow-hidden bg-slate-900 rounded-lg border border-slate-800 shadow-sm transition-colors';
+
+      const accentBarClass = task.completed
+        ? 'absolute left-0 top-0 bottom-0 w-1 bg-zinc-700'
+        : `absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}`;
+
+      const badgeClass = task.completed
+        ? 'px-1.5 py-0.5 rounded font-medium bg-zinc-800/90 text-zinc-400 border border-zinc-700/70'
+        : `px-1.5 py-0.5 rounded font-semibold ${style.badge}`;
+
+      const clientBadgeClass = task.completed
+        ? 'px-1.5 py-0.5 rounded font-medium bg-zinc-800/90 text-zinc-400 border border-zinc-700/70'
+        : 'px-1.5 py-0.5 rounded font-semibold bg-blue-950/80 text-blue-300 border border-blue-800/70';
+
       return `
-        <div class="relative overflow-hidden bg-slate-900 rounded-lg border border-slate-800 shadow-sm ${task.completed ? 'opacity-45' : ''}">
-          <div class="absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}"></div>
+        <div class="${cardContainerClass}">
+          <div class="${accentBarClass}"></div>
           <div class="p-3 pl-4 flex items-start justify-between">
             <div class="flex items-start space-x-3 flex-1 min-w-0 pr-2">
               <input
                 type="checkbox"
                 ${task.completed ? 'checked' : ''}
                 onchange="toggleComplete('${task.id}')"
-                class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 text-slate-100 focus:ring-slate-400 cursor-pointer"
+                class="mt-0.5 w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-zinc-300 focus:ring-slate-400 cursor-pointer"
               >
               <div class="min-w-0 flex-1">
                 <div
@@ -1890,17 +1928,17 @@
                   onpointerup="handleTaskPressEnd(event, '${task.id}')"
                   onpointercancel="handleTaskPressCancel()"
                   oncontextmenu="event.preventDefault(); startFocusTimerForTask('${task.id}')"
-                  class="text-sm font-medium cursor-pointer hover:text-white transition-colors ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'} break-words"
+                  class="text-sm font-medium cursor-pointer transition-colors ${task.completed ? 'line-through text-zinc-500 hover:text-zinc-300' : 'text-slate-100 hover:text-white'} break-words"
                 >
                   ${escapeHtml(task.title)}
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px]">
-                  <span class="px-1.5 py-0.5 rounded font-semibold ${style.badge}">${escapeHtml(catInfo.label)}</span>
-                  ${showClient ? `<span class="px-1.5 py-0.5 rounded font-semibold bg-blue-950/80 text-blue-300 border border-blue-800/70">${escapeHtml(task.client)}</span>` : ''}
-                  ${task.dueDate ? `<span class="text-slate-400 font-mono">期日: ${task.dueDate}</span>` : ''}
+                  <span class="${badgeClass}">${escapeHtml(catInfo.label)}</span>
+                  ${showClient ? `<span class="${clientBadgeClass}">${escapeHtml(task.client)}</span>` : ''}
+                  ${task.dueDate ? `<span class="${task.completed ? 'text-zinc-500' : 'text-slate-400'} font-mono">期日: ${task.dueDate}</span>` : ''}
                   ${hasRepeat ? `
-                    <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-medium">
+                    <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded ${task.completed ? 'bg-zinc-800/80 text-zinc-500 border border-zinc-700/60' : 'bg-slate-800 text-slate-300 border border-slate-700'} font-medium">
                       <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                       </svg>
@@ -1910,7 +1948,7 @@
                   <button
                     type="button"
                     onclick="openEditTaskModal('${task.id}')"
-                    class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                    class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded ${task.completed ? 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 border border-zinc-700/70' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'} transition-colors"
                   >
                     <span>編集</span>
                   </button>
@@ -1918,7 +1956,7 @@
                     <button
                       type="button"
                       onclick="toggleTaskExpand('${task.id}')"
-                      class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                      class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded ${task.completed ? 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 border border-zinc-700/70' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'} transition-colors"
                     >
                       <span>${isExpanded ? '詳細を閉じる' : 'メモ・リンク'}</span>
                     </button>
@@ -1927,7 +1965,7 @@
 
                 ${hasDetails && isExpanded ? `
                   <div class="mt-2.5 p-2.5 bg-slate-950 rounded-md border border-slate-800 space-y-2 text-xs">
-                    ${task.memo ? `<p class="text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(task.memo)}</p>` : ''}
+                    ${task.memo ? `<p class="${task.completed ? 'text-zinc-400' : 'text-slate-300'} whitespace-pre-wrap leading-relaxed">${escapeHtml(task.memo)}</p>` : ''}
                     ${task.url ? `
                       <a
                         href="${escapeHtml(task.url)}"
@@ -1946,7 +1984,7 @@
               </div>
             </div>
 
-            <button onclick="deleteTask('${task.id}')" class="text-slate-500 hover:text-rose-400 p-1 transition-colors shrink-0" title="削除">
+            <button onclick="deleteTask('${task.id}')" class="text-zinc-500 hover:text-rose-400 p-1 transition-colors shrink-0" title="削除">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
