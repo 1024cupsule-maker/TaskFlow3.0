@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TaskFlow 3.3</title>
+  <title>TaskFlow 3.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <meta name="theme-color" content="#020617">
   <style>
@@ -46,7 +46,7 @@
       <div class="w-6 h-6 rounded bg-slate-100 text-slate-950 flex items-center justify-center text-[10px] font-bold tracking-widest">TF</div>
       <div class="flex items-baseline space-x-1.5">
         <h1 class="text-sm font-bold text-slate-100 tracking-tight">TaskFlow</h1>
-        <span class="text-[10px] font-mono font-semibold text-slate-400">3.3</span>
+        <span class="text-[10px] font-mono font-semibold text-slate-400">3.4</span>
       </div>
     </div>
 
@@ -120,7 +120,7 @@
           <span class="text-[10px] text-slate-500">タップ: 編集 / 長押し: タイマー</span>
         </div>
 
-        <div id="priorityGrid" class="grid grid-cols-2 grid-rows-4 gap-2 flex-1 min-h-[250px] max-h-[330px]"></div>
+        <div id="priorityGrid" class="grid grid-cols-2 grid-rows-4 gap-2 flex-1 min-h-[240px] max-h-[320px]"></div>
       </div>
 
       <!-- 下半分: クイック入力フォーム -->
@@ -144,6 +144,15 @@
               <button type="button" onclick="openSettingsModal('categories')" class="text-[10px] text-slate-400 hover:text-slate-200 underline">項目を編集</button>
             </div>
             <div id="quickCatGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+
+          <!-- クライアント選択タブ（「仕事タスク」選択時のみ表示） -->
+          <div id="quickClientSection" class="p-2.5 bg-slate-950/90 border border-blue-900/50 rounded-xl space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-blue-300 tracking-wider">クライアント</span>
+              <button type="button" onclick="openSettingsModal('clients')" class="text-[10px] text-slate-400 hover:text-slate-200 underline">クライアント編集</button>
+            </div>
+            <div id="quickClientGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
           </div>
 
           <!-- 期日指定 & ルーティン設定 -->
@@ -240,7 +249,7 @@
             type="text"
             id="searchKeywordInput"
             oninput="handleSearchInput()"
-            placeholder="タイトル・詳細メモ・URLを検索..."
+            placeholder="タイトル・クライアント・詳細メモ・URLを検索..."
             class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg pl-8 pr-8 py-2 text-slate-100 placeholder-slate-500 focus:border-slate-400 outline-none transition-colors"
           >
           <button
@@ -306,9 +315,7 @@
         </button>
       </div>
 
-      <div id="routineListContainer" class="p-3.5 space-y-5 flex-1 overflow-y-auto pb-20">
-        <!-- JSで毎日 / 毎週 / 毎月のセクションを描画 -->
-      </div>
+      <div id="routineListContainer" class="p-3.5 space-y-5 flex-1 overflow-y-auto pb-20"></div>
     </section>
 
   </div>
@@ -351,6 +358,12 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1.5">カテゴリ</label>
           <div id="editCatGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        </div>
+
+        <!-- クライアント（「仕事タスク」選択時のみ表示） -->
+        <div id="editClientSection" class="p-2.5 bg-slate-950 border border-blue-900/50 rounded-xl space-y-1.5">
+          <label class="block text-[11px] font-bold text-blue-300">クライアント</label>
+          <div id="editClientGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
         </div>
 
         <!-- 終了期日 -->
@@ -426,7 +439,7 @@
   <!-- ==================== フォーカス・ポモドーロタイマー画面（長押しで起動） ==================== -->
   <div id="focusTimerOverlay" class="fixed inset-0 z-50 hidden flex-col justify-between bg-black text-slate-100">
     
-    <!-- 上部ナビゲーションバー（左：戻る / 右：5分単位時間変更タブ） -->
+    <!-- 上部ナビゲーションバー -->
     <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-900">
       <button
         type="button"
@@ -500,8 +513,13 @@
           </div>
 
           <div class="mt-2.5 w-full">
-            <div id="timerCategoryPill" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 mb-1">
-              仕事タスク
+            <div class="flex items-center justify-center space-x-1.5 mb-1">
+              <span id="timerCategoryPill" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
+                仕事タスク
+              </span>
+              <span id="timerClientPill" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800/70">
+                川重
+              </span>
             </div>
             <div id="timerTaskTitle" class="text-sm sm:text-base font-semibold text-amber-300/95 line-clamp-2 leading-snug">
               タスク名
@@ -556,7 +574,7 @@
     </div>
   </div>
 
-  <!-- ==================== 設定モーダル（通知設定 & カテゴリ管理） ==================== -->
+  <!-- ==================== 設定モーダル（通知設定 & カテゴリ管理 & クライアント管理） ==================== -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-[2px]">
     <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col max-h-[88dvh]">
       
@@ -575,22 +593,30 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-2 border-b border-slate-800 text-xs font-semibold bg-slate-900">
-        <button id="setTabNotify" onclick="switchSettingsTab('notify')" class="py-2.5 border-b-2 border-slate-100 text-slate-100 flex items-center justify-center space-x-1.5">
+      <!-- 3タブ構成：通知 / タスク項目 / クライアント -->
+      <div class="grid grid-cols-3 border-b border-slate-800 text-xs font-semibold bg-slate-900">
+        <button id="setTabNotify" onclick="switchSettingsTab('notify')" class="py-2.5 border-b-2 border-slate-100 text-slate-100 flex items-center justify-center space-x-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
           <span>通知</span>
         </button>
-        <button id="setTabCategories" onclick="switchSettingsTab('categories')" class="py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-300 flex items-center justify-center space-x-1.5">
+        <button id="setTabCategories" onclick="switchSettingsTab('categories')" class="py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-300 flex items-center justify-center space-x-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
           </svg>
           <span>タスク項目</span>
         </button>
+        <button id="setTabClients" onclick="switchSettingsTab('clients')" class="py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-300 flex items-center justify-center space-x-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span>クライアント</span>
+        </button>
       </div>
 
       <div class="p-4 overflow-y-auto flex-1">
+        <!-- パネル1: 通知 -->
         <div id="settingsPanelNotify" class="space-y-4">
           <div class="flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800">
             <div>
@@ -665,6 +691,7 @@
           </button>
         </div>
 
+        <!-- パネル2: タスク項目（カテゴリ管理） -->
         <div id="settingsPanelCategories" class="hidden space-y-5">
           <div>
             <h3 class="text-xs font-bold text-slate-300 mb-2">タスク項目の種類を追加</h3>
@@ -699,6 +726,37 @@
             <div id="settingsCategoryList" class="space-y-1.5"></div>
           </div>
         </div>
+
+        <!-- パネル3: クライアント管理（「仕事タスク」用） -->
+        <div id="settingsPanelClients" class="hidden space-y-5">
+          <div>
+            <h3 class="text-xs font-bold text-slate-300 mb-1">クライアントを追加</h3>
+            <p class="text-[10px] text-slate-400 mb-2">「仕事タスク」選択時に表示される候補リストを編集します</p>
+            <form id="addClientForm" class="flex space-x-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+              <input
+                type="text"
+                id="newClientLabel"
+                placeholder="クライアント名（例: ヤマハ、新規案件）"
+                maxlength="16"
+                required
+                class="flex-1 text-xs bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 placeholder-slate-500 focus:border-slate-400 outline-none"
+              >
+              <button type="submit" class="bg-slate-100 hover:bg-white text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg shrink-0 transition-colors">
+                追加
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-slate-300">登録済みクライアント一覧</h3>
+              <button type="button" onclick="resetDefaultClients()" class="text-[10px] text-slate-400 hover:text-slate-200 underline">
+                初期設定に戻す
+              </button>
+            </div>
+            <div id="settingsClientList" class="space-y-1.5"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -730,21 +788,44 @@
       { id: "yomoyama", label: "よもやま", color: "slate" }
     ];
 
+    const DEFAULT_CLIENTS = ["川重", "MCO", "UG", "村田", "事務", "その他"];
+
     let categories = JSON.parse(localStorage.getItem('taskflow_categories_v3') || 'null');
     if (!Array.isArray(categories) || categories.length === 0) {
       categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
       localStorage.setItem('taskflow_categories_v3', JSON.stringify(categories));
     }
 
+    let clients = JSON.parse(localStorage.getItem('taskflow_clients_v3') || 'null');
+    if (!Array.isArray(clients) || clients.length === 0) {
+      clients = [...DEFAULT_CLIENTS];
+      localStorage.setItem('taskflow_clients_v3', JSON.stringify(clients));
+    }
+
     const DEFAULT_NOTIFY_SETTINGS = { enabled: true, frequency: 'daily', hour: 7, minute: 0, scope: 'today_tomorrow' };
     let notifySettings = Object.assign({}, DEFAULT_NOTIFY_SETTINGS, JSON.parse(localStorage.getItem('taskflow_notify_v3') || '{}'));
+
+    function isWorkTaskCategory(catId) {
+      if (catId === 'work_task') return true;
+      const found = categories.find(c => c.id === catId);
+      return found ? found.label === '仕事タスク' : false;
+    }
 
     function saveCategories() {
       localStorage.setItem('taskflow_categories_v3', JSON.stringify(categories));
       if (!categories.some(c => c.id === selectedQuickCat)) selectedQuickCat = categories[0].id;
       if (filterCat !== 'all' && !categories.some(c => c.id === filterCat)) filterCat = 'all';
       renderCategoryControls();
+      renderClientControls();
       renderSettingsCategoryList();
+      renderAll();
+    }
+
+    function saveClients() {
+      localStorage.setItem('taskflow_clients_v3', JSON.stringify(clients));
+      if (!clients.includes(selectedQuickClient)) selectedQuickClient = clients[0] || '';
+      renderClientControls();
+      renderSettingsClientList();
       renderAll();
     }
 
@@ -760,16 +841,17 @@
       const tomorrow = getDateOffsetString(1);
       const nextWeek = getDateOffsetString(7);
       tasks = [
-        { id: 't1', title: '週次定例のアジェンダ作成', category: 'work_task', dueDate: today, completed: false, createdAt: today, repeat: 'weekly', memo: '進捗サマリー・課題・来週の優先事項の3点に絞って整理する', url: '' },
-        { id: 't2', title: '洗剤とキッチンペーパー購入', category: 'life_task', dueDate: today, completed: false, createdAt: today, repeat: 'none', memo: '', url: '' },
-        { id: 't3', title: 'GASとLINE連携の仕様メモ', category: 'work_knowledge', dueDate: tomorrow, completed: false, createdAt: today, repeat: 'none', memo: 'ScriptApp.newTrigger().timeBased().at() で分単位の時刻指定が可能', url: 'https://developers.google.com/apps-script/reference/script/clock-trigger-builder' },
-        { id: 't4', title: 'エアコンフィルターの清掃', category: 'home_knowledge', dueDate: nextWeek, completed: false, createdAt: today, repeat: 'monthly', memo: '毎月1回、掃除機でホコリを吸ってから水洗いして陰干しする', url: '' }
+        { id: 't1', title: '週次定例のアジェンダ作成', category: 'work_task', client: '川重', dueDate: today, completed: false, createdAt: today, repeat: 'weekly', memo: '進捗サマリー・課題・来週の優先事項の3点に絞って整理する', url: '' },
+        { id: 't2', title: '洗剤とキッチンペーパー購入', category: 'life_task', client: '', dueDate: today, completed: false, createdAt: today, repeat: 'none', memo: '', url: '' },
+        { id: 't3', title: 'GASとLINE連携の仕様メモ', category: 'work_knowledge', client: '', dueDate: tomorrow, completed: false, createdAt: today, repeat: 'none', memo: 'ScriptApp.newTrigger().timeBased().at() で分単位の時刻指定が可能', url: 'https://developers.google.com/apps-script/reference/script/clock-trigger-builder' },
+        { id: 't4', title: 'エアコンフィルターの清掃', category: 'home_knowledge', client: '', dueDate: nextWeek, completed: false, createdAt: today, repeat: 'monthly', memo: '毎月1回、掃除機でホコリを吸ってから水洗いして陰干しする', url: '' }
       ];
       localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
     }
 
     let currentPage = 0;
     let selectedQuickCat = categories[0].id;
+    let selectedQuickClient = clients[0] || '川重';
     let selectedQuickRepeat = 'none';
     let selectedNewCatColor = 'blue';
     let filterDate = 'all';
@@ -817,7 +899,6 @@
         isLongPressTriggered = false;
         return;
       }
-      // 短いタップならタスク編集モーダル起動
       openEditTaskModal(taskId);
     };
 
@@ -828,8 +909,36 @@
       }
     };
 
+    // ==================== クライアント選択UI制御 ====================
+    function renderClientControls() {
+      const quickSection = document.getElementById('quickClientSection');
+      const quickGroup = document.getElementById('quickClientGroup');
+
+      if (isWorkTaskCategory(selectedQuickCat)) {
+        quickSection.classList.remove('hidden');
+        if (!clients.includes(selectedQuickClient)) {
+          selectedQuickClient = clients[0] || '';
+        }
+        quickGroup.innerHTML = clients.map(clientName => {
+          const isSelected = clientName === selectedQuickClient;
+          const btnClass = isSelected
+            ? 'px-3 py-1.5 rounded-md font-bold bg-blue-600 text-white border border-blue-400 transition-all'
+            : 'px-3 py-1.5 rounded-md font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition-all';
+          return `<button type="button" onclick="selectQuickClient('${escapeHtml(clientName)}')" class="${btnClass}">${escapeHtml(clientName)}</button>`;
+        }).join('');
+      } else {
+        quickSection.classList.add('hidden');
+      }
+    }
+
+    window.selectQuickClient = function(clientName) {
+      selectedQuickClient = clientName;
+      renderClientControls();
+    };
+
     // ==================== タスク編集モーダル制御 ====================
     let editingCatId = '';
+    let editingClient = '';
     let editingRepeat = 'none';
 
     window.openEditTaskModal = function(taskId) {
@@ -843,9 +952,11 @@
       document.getElementById('editTaskUrl').value = task.url || '';
 
       editingCatId = task.category || categories[0].id;
+      editingClient = task.client || clients[0] || '';
       editingRepeat = task.repeat || 'none';
 
       renderEditCategoryControls();
+      renderEditClientControls();
       selectEditRepeat(editingRepeat);
 
       const modal = document.getElementById('editTaskModal');
@@ -871,9 +982,37 @@
       }).join('');
     }
 
+    function renderEditClientControls() {
+      const section = document.getElementById('editClientSection');
+      const container = document.getElementById('editClientGroup');
+
+      if (isWorkTaskCategory(editingCatId)) {
+        section.classList.remove('hidden');
+        const list = [...clients];
+        if (editingClient && !list.includes(editingClient)) list.push(editingClient);
+        if (!editingClient && list.length > 0) editingClient = list[0];
+
+        container.innerHTML = list.map(clientName => {
+          const isSelected = clientName === editingClient;
+          const btnClass = isSelected
+            ? 'px-3 py-1.5 rounded-md font-bold bg-blue-600 text-white border border-blue-400 transition-all'
+            : 'px-3 py-1.5 rounded-md font-medium bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition-all';
+          return `<button type="button" onclick="selectEditClient('${escapeHtml(clientName)}')" class="${btnClass}">${escapeHtml(clientName)}</button>`;
+        }).join('');
+      } else {
+        section.classList.add('hidden');
+      }
+    }
+
     window.selectEditCategory = function(catId) {
       editingCatId = catId;
       renderEditCategoryControls();
+      renderEditClientControls();
+    };
+
+    window.selectEditClient = function(clientName) {
+      editingClient = clientName;
+      renderEditClientControls();
     };
 
     window.selectEditRepeat = function(rep) {
@@ -901,6 +1040,7 @@
       if (target) {
         target.title = title;
         target.category = editingCatId;
+        target.client = isWorkTaskCategory(editingCatId) ? editingClient : '';
         target.dueDate = document.getElementById('editTaskDueDate').value || '';
         target.repeat = editingRepeat;
         target.memo = document.getElementById('editTaskMemo').value.trim();
@@ -966,8 +1106,18 @@
 
       const catInfo = getCategoryInfo(task.category);
       document.getElementById('timerTaskTitle').textContent = task.title;
-      document.getElementById('timerBottomLabel').textContent = task.title;
+      document.getElementById('timerBottomLabel').textContent = task.client ? `[${task.client}] ${task.title}` : task.title;
       document.getElementById('timerCategoryPill').textContent = catInfo.label;
+
+      const clientPill = document.getElementById('timerClientPill');
+      if (isWorkTaskCategory(task.category) && task.client) {
+        clientPill.textContent = task.client;
+        clientPill.classList.remove('hidden');
+        clientPill.classList.add('inline-block');
+      } else {
+        clientPill.classList.add('hidden');
+        clientPill.classList.remove('inline-block');
+      }
 
       document.getElementById('timerProgressRing').style.stroke = '#f59e0b';
 
@@ -1219,6 +1369,7 @@
     window.selectQuickCategory = function(catId) {
       selectedQuickCat = catId;
       renderCategoryControls();
+      renderClientControls();
     };
 
     window.selectQuickRepeat = function(rep) {
@@ -1273,7 +1424,7 @@
       renderRoutineList();
     };
 
-    // 設定モーダル
+    // ==================== 設定モーダル制御（通知 / タスク項目 / クライアント） ====================
     function initNotifyHourOptions() {
       const hourSelect = document.getElementById('notifyHour');
       let options = '';
@@ -1292,6 +1443,7 @@
 
       renderColorPicker();
       renderSettingsCategoryList();
+      renderSettingsClientList();
       switchSettingsTab(tabName);
 
       const modal = document.getElementById('settingsModal');
@@ -1306,22 +1458,23 @@
     };
 
     window.switchSettingsTab = function(tabName) {
-      const tabNotify = document.getElementById('setTabNotify');
-      const tabCat = document.getElementById('setTabCategories');
-      const panelNotify = document.getElementById('settingsPanelNotify');
-      const panelCat = document.getElementById('settingsPanelCategories');
+      const tabs = {
+        notify: { btn: document.getElementById('setTabNotify'), panel: document.getElementById('settingsPanelNotify') },
+        categories: { btn: document.getElementById('setTabCategories'), panel: document.getElementById('settingsPanelCategories') },
+        clients: { btn: document.getElementById('setTabClients'), panel: document.getElementById('settingsPanelClients') }
+      };
 
-      if (tabName === 'notify') {
-        tabNotify.className = 'py-2.5 border-b-2 border-slate-100 text-slate-100 flex items-center justify-center space-x-1.5';
-        tabCat.className = 'py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-300 flex items-center justify-center space-x-1.5';
-        panelNotify.classList.remove('hidden');
-        panelCat.classList.add('hidden');
-      } else {
-        tabCat.className = 'py-2.5 border-b-2 border-slate-100 text-slate-100 flex items-center justify-center space-x-1.5';
-        tabNotify.className = 'py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-300 flex items-center justify-center space-x-1.5';
-        panelCat.classList.remove('hidden');
-        panelNotify.classList.add('hidden');
-      }
+      Object.keys(tabs).forEach(key => {
+        const isActive = key === tabName;
+        tabs[key].btn.className = isActive
+          ? 'py-2.5 border-b-2 border-slate-100 text-slate-100 flex items-center justify-center space-x-1'
+          : 'py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-300 flex items-center justify-center space-x-1';
+        if (isActive) {
+          tabs[key].panel.classList.remove('hidden');
+        } else {
+          tabs[key].panel.classList.add('hidden');
+        }
+      });
     };
 
     let tempNotifyFreq = notifySettings.frequency;
@@ -1445,6 +1598,59 @@
       showToast('項目を初期設定に戻しました');
     };
 
+    // クライアント設定一覧・追加・削除・リセット
+    function renderSettingsClientList() {
+      const list = document.getElementById('settingsClientList');
+      list.innerHTML = clients.map((clientName, index) => {
+        const canDelete = clients.length > 1;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg">
+            <div class="flex items-center space-x-2.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-blue-500"></span>
+              <span class="text-xs font-semibold text-slate-200">${escapeHtml(clientName)}</span>
+            </div>
+            ${canDelete ? `
+              <button type="button" onclick="deleteClientByIndex(${index})" class="text-slate-400 hover:text-rose-400 p-1 rounded transition-colors flex items-center space-x-1 text-[11px]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>削除</span>
+              </button>
+            ` : `<span class="text-[10px] text-slate-500">必須</span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('addClientForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('newClientLabel');
+      const label = input.value.trim();
+      if (!label) return;
+      if (clients.includes(label)) {
+        showToast('同じクライアント名が既にあります');
+        return;
+      }
+      clients.push(label);
+      input.value = '';
+      saveClients();
+      showToast('クライアントを追加しました');
+    });
+
+    window.deleteClientByIndex = function(index) {
+      if (clients.length <= 1) return;
+      clients.splice(index, 1);
+      saveClients();
+      showToast('クライアントを削除しました');
+    };
+
+    window.resetDefaultClients = function() {
+      clients = [...DEFAULT_CLIENTS];
+      saveClients();
+      showToast('クライアントを初期設定に戻しました');
+    };
+
+    // ==================== 優先グリッド ＆ 一覧描画 ====================
     function getTop8PriorityTasks() {
       const active = tasks.filter(t => !t.completed);
       return active.sort((a, b) => {
@@ -1469,6 +1675,7 @@
           const dateLabel = formatShortDate(task.dueDate);
           const isUrgent = task.dueDate && task.dueDate <= today;
           const hasRepeat = task.repeat && task.repeat !== 'none';
+          const showClient = isWorkTaskCategory(task.category) && task.client;
 
           html += `
             <div class="relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${style.cardBg} hover:border-slate-500/80 transition-all group">
@@ -1488,6 +1695,7 @@
                   <span class="text-[9px] font-bold px-1.5 py-0.2 rounded ${isUrgent ? 'bg-rose-600 text-white' : style.badge}">
                     ${dateLabel}
                   </span>
+                  ${showClient ? `<span class="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-900/90 text-blue-300 border border-blue-800/60 shrink-0">${escapeHtml(task.client)}</span>` : ''}
                   <span class="text-[9px] text-slate-400 truncate">${escapeHtml(catInfo.label)}</span>
                   ${hasRepeat ? `
                     <svg class="w-2.5 h-2.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1533,10 +1741,11 @@
         if (searchKeyword) {
           const catLabel = getCategoryInfo(t.category).label.toLowerCase();
           const titleMatch = (t.title || '').toLowerCase().includes(searchKeyword);
+          const clientMatch = (t.client || '').toLowerCase().includes(searchKeyword);
           const memoMatch = (t.memo || '').toLowerCase().includes(searchKeyword);
           const urlMatch = (t.url || '').toLowerCase().includes(searchKeyword);
           const catMatch = catLabel.includes(searchKeyword);
-          if (!titleMatch && !memoMatch && !urlMatch && !catMatch) return false;
+          if (!titleMatch && !clientMatch && !memoMatch && !urlMatch && !catMatch) return false;
         }
 
         if (filterDate === 'today') return t.dueDate === today;
@@ -1569,7 +1778,6 @@
       listEl.innerHTML = filtered.map(task => renderTaskRowCard(task)).join('');
     }
 
-    // ルーティン（周期別一覧）描画
     function renderRoutineList() {
       const container = document.getElementById('routineListContainer');
       const routineTasks = tasks.filter(t => !t.completed && t.repeat && t.repeat !== 'none');
@@ -1611,13 +1819,13 @@
       }).join('');
     }
 
-    // 一覧・ルーティン共通のタスク行カードHTML生成（「タイマー」ボタン非表示 / タップで編集 / 長押しでタイマー）
     function renderTaskRowCard(task) {
       const catInfo = getCategoryInfo(task.category);
       const style = catInfo.theme;
       const hasRepeat = task.repeat && task.repeat !== 'none';
       const hasDetails = (task.memo && task.memo.trim()) || (task.url && task.url.trim());
       const isExpanded = expandedTaskIds.has(task.id);
+      const showClient = isWorkTaskCategory(task.category) && task.client;
 
       return `
         <div class="relative overflow-hidden bg-slate-900 rounded-lg border border-slate-800 shadow-sm ${task.completed ? 'opacity-45' : ''}">
@@ -1644,6 +1852,7 @@
 
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px]">
                   <span class="px-1.5 py-0.5 rounded font-semibold ${style.badge}">${escapeHtml(catInfo.label)}</span>
+                  ${showClient ? `<span class="px-1.5 py-0.5 rounded font-semibold bg-blue-950/80 text-blue-300 border border-blue-800/70">${escapeHtml(task.client)}</span>` : ''}
                   ${task.dueDate ? `<span class="text-slate-400 font-mono">期日: ${task.dueDate}</span>` : ''}
                   ${hasRepeat ? `
                     <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-medium">
@@ -1768,6 +1977,7 @@
           id: 'task_' + Date.now(),
           title: t.title,
           category: t.category,
+          client: t.client || '',
           dueDate: nextDue,
           completed: false,
           createdAt: getDateOffsetString(0),
@@ -1805,6 +2015,7 @@
         id: 'task_' + Date.now(),
         title: title,
         category: selectedQuickCat,
+        client: isWorkTaskCategory(selectedQuickCat) ? selectedQuickClient : '',
         dueDate: dueInput.value || getDateOffsetString(0),
         completed: false,
         createdAt: getDateOffsetString(0),
@@ -1863,6 +2074,7 @@
 
     document.getElementById('quickDueDate').value = getDateOffsetString(0);
     renderCategoryControls();
+    renderClientControls();
     renderAll();
   </script>
 </body>
