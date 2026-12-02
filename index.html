@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TaskFlow 3.2</title>
+  <title>TaskFlow 3.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <meta name="theme-color" content="#020617">
   <style>
@@ -18,7 +18,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .swipe-wrapper {
       display: flex;
-      width: 200vw;
+      width: 300vw;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .page-view {
@@ -46,7 +46,7 @@
       <div class="w-6 h-6 rounded bg-slate-100 text-slate-950 flex items-center justify-center text-[10px] font-bold tracking-widest">TF</div>
       <div class="flex items-baseline space-x-1.5">
         <h1 class="text-sm font-bold text-slate-100 tracking-tight">TaskFlow</h1>
-        <span class="text-[10px] font-mono font-semibold text-slate-400">3.2</span>
+        <span class="text-[10px] font-mono font-semibold text-slate-400">3.3</span>
       </div>
     </div>
 
@@ -82,22 +82,29 @@
     </div>
   </header>
 
-  <!-- ページ切り替えタブ（40px） -->
-  <nav class="relative h-10 bg-slate-900 border-b border-slate-800 grid grid-cols-2 text-xs font-semibold">
-    <button id="tabBtn0" onclick="switchPage(0)" class="flex items-center justify-center space-x-1.5 text-slate-100 transition-colors">
+  <!-- ページ切り替えタブ（3タブ：クイック入力 / 一覧・検索 / ルーティン） -->
+  <nav class="relative h-10 bg-slate-900 border-b border-slate-800 grid grid-cols-3 text-xs font-semibold">
+    <button id="tabBtn0" onclick="switchPage(0)" class="flex items-center justify-center space-x-1 text-slate-100 transition-colors">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
       <span>クイック入力</span>
     </button>
-    <button id="tabBtn1" onclick="switchPage(1)" class="flex items-center justify-center space-x-1.5 text-slate-500 transition-colors">
+    <button id="tabBtn1" onclick="switchPage(1)" class="flex items-center justify-center space-x-1 text-slate-500 transition-colors">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
       <span>一覧・検索</span>
-      <span id="totalBadge" class="ml-1 text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded font-mono">0</span>
+      <span id="totalBadge" class="ml-0.5 text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded font-mono">0</span>
     </button>
-    <div id="tabIndicator" class="tab-indicator absolute bottom-0 left-0 w-1/2 h-0.5 bg-slate-100"></div>
+    <button id="tabBtn2" onclick="switchPage(2)" class="flex items-center justify-center space-x-1 text-slate-500 transition-colors">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      <span>ルーティン</span>
+      <span id="routineBadge" class="ml-0.5 text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded font-mono">0</span>
+    </button>
+    <div id="tabIndicator" class="tab-indicator absolute bottom-0 left-0 w-1/3 h-0.5 bg-slate-100"></div>
   </nav>
 
   <!-- スワイプコンテナ -->
@@ -110,7 +117,7 @@
       <div class="p-3.5 flex-1 flex flex-col justify-start">
         <div class="flex items-center justify-between mb-2 px-0.5">
           <span class="text-[11px] font-semibold text-slate-400 tracking-wide uppercase">直近・優先タスク（最大8件）</span>
-          <span class="text-[10px] text-slate-500">カードタップで集中タイマー起動</span>
+          <span class="text-[10px] text-slate-500">タップ: タイマー / 長押し: 編集</span>
         </div>
 
         <div id="priorityGrid" class="grid grid-cols-2 grid-rows-4 gap-2 flex-1 min-h-[250px] max-h-[330px]"></div>
@@ -146,7 +153,7 @@
               <div class="flex items-center space-x-1.5">
                 <button type="button" onclick="setQuickDate(0)" class="flex-1 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-colors">今日</button>
                 <button type="button" onclick="setQuickDate(1)" class="flex-1 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-colors">明日</button>
-                <button type="button" onclick="setQuickDate(3)" class="flex-1 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-colors">3日後</button>
+                <button type="button" onclick="setQuickDate(7)" class="flex-1 py-1.5 text-xs font-medium rounded-md bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-colors">1週間後</button>
                 <div class="relative flex-[1.35]">
                   <input
                     type="date"
@@ -280,6 +287,140 @@
       </div>
     </section>
 
+    <!-- ==================== ページ3: ルーティン（周期別一覧） ==================== -->
+    <section class="page-view flex flex-col bg-slate-950">
+      <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h2 class="text-xs font-bold text-slate-100">ルーティンタスク（周期別一覧）</h2>
+          <p class="text-[10px] text-slate-400 mt-0.5">完了チェックで次回期日が自動生成されます / 長押しで周期変更</p>
+        </div>
+        <button
+          type="button"
+          onclick="openNewRoutineFlow()"
+          class="bg-slate-100 hover:bg-white text-slate-950 text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-colors flex items-center space-x-1"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>新規ルーティン</span>
+        </button>
+      </div>
+
+      <div id="routineListContainer" class="p-3.5 space-y-5 flex-1 overflow-y-auto pb-20">
+        <!-- JSで毎日 / 毎週 / 毎月のセクションを描画 -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== タスク編集モーダル（長押しで起動） ==================== -->
+  <div id="editTaskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-[2px]">
+    <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col max-h-[90dvh]">
+      
+      <!-- モーダルヘッダー -->
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div class="flex items-center space-x-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <h2 class="text-sm font-bold text-slate-100">タスクの編集</h2>
+        </div>
+        <button onclick="closeEditTaskModal()" class="text-slate-400 hover:text-white p-1 rounded-md">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 編集フォーム -->
+      <form id="editTaskForm" class="p-4 overflow-y-auto space-y-4">
+        <input type="hidden" id="editTaskId">
+
+        <!-- タイトル -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1.5">タスク名</label>
+          <input
+            type="text"
+            id="editTaskTitle"
+            required
+            class="w-full text-sm bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-slate-100 focus:border-slate-300 outline-none"
+          >
+        </div>
+
+        <!-- カテゴリ -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1.5">カテゴリ</label>
+          <div id="editCatGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        </div>
+
+        <!-- 終了期日 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[11px] font-bold text-slate-300">終了期日</label>
+            <div class="flex space-x-1.5 text-[10px]">
+              <button type="button" onclick="setEditDate(0)" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">今日</button>
+              <button type="button" onclick="setEditDate(1)" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">明日</button>
+              <button type="button" onclick="setEditDate(7)" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">1週間後</button>
+            </div>
+          </div>
+          <input
+            type="date"
+            id="editTaskDueDate"
+            class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-slate-300 outline-none"
+          >
+        </div>
+
+        <!-- 繰り返し（ルーティン）設定 -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1.5">繰り返し設定</label>
+          <div id="editRepeatGroup" class="grid grid-cols-4 gap-1.5 text-[11px]">
+            <button type="button" data-repeat="none" onclick="selectEditRepeat('none')" class="e-rep-btn py-2 rounded-lg font-medium border transition-all">なし</button>
+            <button type="button" data-repeat="daily" onclick="selectEditRepeat('daily')" class="e-rep-btn py-2 rounded-lg font-medium border transition-all">毎日</button>
+            <button type="button" data-repeat="weekly" onclick="selectEditRepeat('weekly')" class="e-rep-btn py-2 rounded-lg font-medium border transition-all">毎週</button>
+            <button type="button" data-repeat="monthly" onclick="selectEditRepeat('monthly')" class="e-rep-btn py-2 rounded-lg font-medium border transition-all">毎月</button>
+          </div>
+        </div>
+
+        <!-- 詳細メモ -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1.5">詳細メモ</label>
+          <textarea
+            id="editTaskMemo"
+            rows="3"
+            placeholder="補足メモ・手順・ナレッジ内容..."
+            class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:border-slate-300 outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <!-- 参考URL -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1.5">参考URL</label>
+          <input
+            type="url"
+            id="editTaskUrl"
+            placeholder="https://..."
+            class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:border-slate-300 outline-none font-mono"
+          >
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="pt-2 flex items-center space-x-2">
+          <button
+            type="button"
+            onclick="deleteTaskFromEdit()"
+            class="px-3.5 py-2.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/80 text-rose-300 text-xs font-semibold transition-colors"
+          >
+            削除
+          </button>
+          <button
+            type="submit"
+            class="flex-1 bg-slate-100 hover:bg-white active:scale-[0.99] text-slate-950 text-xs font-bold py-2.5 rounded-lg transition-all"
+          >
+            変更を保存
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ==================== フォーカス・ポモドーロタイマー画面（全画面オーバーレイ） ==================== -->
@@ -329,18 +470,8 @@
     <div class="flex-1 flex flex-col items-center justify-center px-6">
       <div class="relative w-[308px] h-[308px] sm:w-[336px] sm:h-[336px] flex items-center justify-center">
         
-        <!-- SVG円形プログレスバー -->
         <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 320 320">
-          <!-- 背景トラック -->
-          <circle
-            cx="160"
-            cy="160"
-            r="146"
-            fill="none"
-            stroke="#18181b"
-            stroke-width="8"
-          />
-          <!-- 残り時間リング（アンバーゴールド） -->
+          <circle cx="160" cy="160" r="146" fill="none" stroke="#18181b" stroke-width="8" />
           <circle
             id="timerProgressRing"
             cx="160"
@@ -356,9 +487,7 @@
           />
         </svg>
 
-        <!-- リング中央のコンテンツ（終了時刻・カウントダウン・タスク名） -->
         <div class="absolute inset-0 flex flex-col items-center justify-center px-9 text-center">
-          <!-- 終了予定時刻（ベルSVG＋時刻） -->
           <div class="flex items-center space-x-1.5 text-zinc-400 text-xs font-medium mb-1">
             <svg class="w-3.5 h-3.5 text-zinc-400" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
@@ -366,12 +495,10 @@
             <span id="timerEndClock" class="tabular-nums font-mono">16:42</span>
           </div>
 
-          <!-- デジタルカウントダウン -->
           <div id="timerDigitalDisplay" class="text-[54px] sm:text-[60px] font-extralight tracking-tight text-white tabular-nums leading-none my-1">
             15:00
           </div>
 
-          <!-- 対象タスク名（中央に浮かび上がるフォーカスラベル） -->
           <div class="mt-2.5 w-full">
             <div id="timerCategoryPill" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 mb-1">
               仕事タスク
@@ -383,7 +510,6 @@
         </div>
       </div>
 
-      <!-- 左右の丸型コントロールボタン（iOS標準タイマー風配置） -->
       <div class="w-full max-w-[336px] flex items-center justify-between mt-4 px-1">
         <button
           type="button"
@@ -519,12 +645,13 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">通知に含めるタスク範囲</label>
-              <select id="notifyScope" onchange="updateNotifyPreview()" class="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-slate-100 focus:border-slate-400 outline-none">
-                <option value="today_only">今日が期日のタスク（期限超過含む）</option>
-                <option value="today_tomorrow">今日・明日が期日のタスク</option>
-                <option value="all_active">未完了のすべてのタスク</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">通知フォーマット（固定）</label>
+              <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg text-[11px] text-slate-300 font-mono leading-relaxed">
+                ■今日のタスク<br>
+                ・タスク名のみ<br>
+                ■明日のタスク<br>
+                ・タスク名のみ
+              </div>
             </div>
           </div>
 
@@ -593,7 +720,7 @@
       slate: { name: "スレート", swatch: "bg-slate-400", cardBg: "bg-slate-900/90 border-slate-700/80", accentBar: "bg-slate-400", badge: "bg-slate-800 text-slate-300 border border-slate-700", btnActive: "bg-slate-600 text-white border-slate-500" }
     };
 
-    const REPEAT_LABELS = { none: '', daily: '毎日', weekly: '毎週', monthly: '毎月' };
+    const REPEAT_LABELS = { none: 'なし', daily: '毎日', weekly: '毎週', monthly: '毎月' };
 
     const DEFAULT_CATEGORIES = [
       { id: "work_task", label: "仕事タスク", color: "blue" },
@@ -631,12 +758,12 @@
     if (tasks.length === 0) {
       const today = getDateOffsetString(0);
       const tomorrow = getDateOffsetString(1);
-      const day3 = getDateOffsetString(3);
+      const nextWeek = getDateOffsetString(7);
       tasks = [
         { id: 't1', title: '週次定例のアジェンダ作成', category: 'work_task', dueDate: today, completed: false, createdAt: today, repeat: 'weekly', memo: '進捗サマリー・課題・来週の優先事項の3点に絞って整理する', url: '' },
         { id: 't2', title: '洗剤とキッチンペーパー購入', category: 'life_task', dueDate: today, completed: false, createdAt: today, repeat: 'none', memo: '', url: '' },
         { id: 't3', title: 'GASとLINE連携の仕様メモ', category: 'work_knowledge', dueDate: tomorrow, completed: false, createdAt: today, repeat: 'none', memo: 'ScriptApp.newTrigger().timeBased().at() で分単位の時刻指定が可能', url: 'https://developers.google.com/apps-script/reference/script/clock-trigger-builder' },
-        { id: 't4', title: 'エアコンフィルターの清掃', category: 'home_knowledge', dueDate: day3, completed: false, createdAt: today, repeat: 'monthly', memo: '毎月1回、掃除機でホコリを吸ってから水洗いして陰干しする', url: '' }
+        { id: 't4', title: 'エアコンフィルターの清掃', category: 'home_knowledge', dueDate: nextWeek, completed: false, createdAt: today, repeat: 'monthly', memo: '毎月1回、掃除機でホコリを吸ってから水洗いして陰干しする', url: '' }
       ];
       localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
     }
@@ -650,6 +777,145 @@
     let searchKeyword = '';
     let expandedTaskIds = new Set();
     let syncTimeout = null;
+
+    // ==================== 長押し（ロングプレス）＆ タップ判定 ====================
+    let pressTimer = null;
+    let isLongPressTriggered = false;
+    let pressStartPos = { x: 0, y: 0 };
+
+    window.handleTaskPressStart = function(e, taskId) {
+      isLongPressTriggered = false;
+      const point = e.touches ? e.touches[0] : e;
+      pressStartPos = { x: point.clientX, y: point.clientY };
+
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        isLongPressTriggered = true;
+        if (navigator.vibrate) navigator.vibrate(25);
+        openEditTaskModal(taskId);
+      }, 480);
+    };
+
+    window.handleTaskPressMove = function(e) {
+      if (!pressTimer) return;
+      const point = e.touches ? e.touches[0] : e;
+      const dx = Math.abs(point.clientX - pressStartPos.x);
+      const dy = Math.abs(point.clientY - pressStartPos.y);
+      if (dx > 10 || dy > 10) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    window.handleTaskPressEnd = function(e, taskId) {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+      if (isLongPressTriggered) {
+        e.preventDefault();
+        isLongPressTriggered = false;
+        return;
+      }
+      // 短いタップならタイマー起動
+      startFocusTimerForTask(taskId);
+    };
+
+    window.handleTaskPressCancel = function() {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    // ==================== タスク編集モーダル制御 ====================
+    let editingCatId = '';
+    let editingRepeat = 'none';
+
+    window.openEditTaskModal = function(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('editTaskId').value = task.id;
+      document.getElementById('editTaskTitle').value = task.title || '';
+      document.getElementById('editTaskDueDate').value = task.dueDate || '';
+      document.getElementById('editTaskMemo').value = task.memo || '';
+      document.getElementById('editTaskUrl').value = task.url || '';
+
+      editingCatId = task.category || categories[0].id;
+      editingRepeat = task.repeat || 'none';
+
+      renderEditCategoryControls();
+      selectEditRepeat(editingRepeat);
+
+      const modal = document.getElementById('editTaskModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeEditTaskModal = function() {
+      const modal = document.getElementById('editTaskModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderEditCategoryControls() {
+      const container = document.getElementById('editCatGroup');
+      container.innerHTML = categories.map(cat => {
+        const isSelected = cat.id === editingCatId;
+        const theme = COLOR_THEMES[cat.color] || COLOR_THEMES.slate;
+        const btnClass = isSelected
+          ? `px-3 py-1.5 rounded-md font-semibold border transition-all ${theme.btnActive}`
+          : `px-3 py-1.5 rounded-md font-medium bg-slate-800/80 text-slate-300 border border-slate-700/80 hover:bg-slate-800 transition-all`;
+        return `<button type="button" onclick="selectEditCategory('${cat.id}')" class="${btnClass}">${escapeHtml(cat.label)}</button>`;
+      }).join('');
+    }
+
+    window.selectEditCategory = function(catId) {
+      editingCatId = catId;
+      renderEditCategoryControls();
+    };
+
+    window.selectEditRepeat = function(rep) {
+      editingRepeat = rep;
+      document.querySelectorAll('.e-rep-btn').forEach(btn => {
+        if (btn.dataset.repeat === rep) {
+          btn.className = 'e-rep-btn py-2 rounded-lg font-bold bg-slate-100 text-slate-950 border border-slate-100 transition-all';
+        } else {
+          btn.className = 'e-rep-btn py-2 rounded-lg font-medium bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200 transition-all';
+        }
+      });
+    };
+
+    window.setEditDate = function(offsetDays) {
+      document.getElementById('editTaskDueDate').value = getDateOffsetString(offsetDays);
+    };
+
+    document.getElementById('editTaskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editTaskId').value;
+      const title = document.getElementById('editTaskTitle').value.trim();
+      if (!title) return;
+
+      const target = tasks.find(t => t.id === id);
+      if (target) {
+        target.title = title;
+        target.category = editingCatId;
+        target.dueDate = document.getElementById('editTaskDueDate').value || '';
+        target.repeat = editingRepeat;
+        target.memo = document.getElementById('editTaskMemo').value.trim();
+        target.url = document.getElementById('editTaskUrl').value.trim();
+      }
+
+      closeEditTaskModal();
+      saveAndSync('タスクを更新しました');
+    });
+
+    window.deleteTaskFromEdit = function() {
+      const id = document.getElementById('editTaskId').value;
+      closeEditTaskModal();
+      deleteTask(id);
+    };
 
     // ==================== ポモドーロ / フォーカスタイマー制御 ====================
     const RING_CIRCUMFERENCE = 2 * Math.PI * 146;
@@ -703,8 +969,7 @@
       document.getElementById('timerBottomLabel').textContent = task.title;
       document.getElementById('timerCategoryPill').textContent = catInfo.label;
 
-      const ring = document.getElementById('timerProgressRing');
-      ring.style.stroke = '#f59e0b';
+      document.getElementById('timerProgressRing').style.stroke = '#f59e0b';
 
       updateTimerUI();
       showFocusOverlay(true);
@@ -722,8 +987,7 @@
       timerState.isRunning = true;
       timerState.endTimestamp = Date.now() + timerState.remainingSeconds * 1000;
 
-      const ring = document.getElementById('timerProgressRing');
-      ring.style.stroke = '#f59e0b';
+      document.getElementById('timerProgressRing').style.stroke = '#f59e0b';
 
       updateTimerUI();
       startTimerLoop();
@@ -875,19 +1139,30 @@
       currentPage = pageIndex;
       const wrapper = document.getElementById('swipeWrapper');
       const indicator = document.getElementById('tabIndicator');
-      const btn0 = document.getElementById('tabBtn0');
-      const btn1 = document.getElementById('tabBtn1');
+      const btns = [
+        document.getElementById('tabBtn0'),
+        document.getElementById('tabBtn1'),
+        document.getElementById('tabBtn2')
+      ];
 
       wrapper.style.transform = `translateX(-${pageIndex * 100}vw)`;
       indicator.style.transform = `translateX(${pageIndex * 100}%)`;
 
-      if (pageIndex === 0) {
-        btn0.classList.replace('text-slate-500', 'text-slate-100');
-        btn1.classList.replace('text-slate-100', 'text-slate-500');
-      } else {
-        btn1.classList.replace('text-slate-500', 'text-slate-100');
-        btn0.classList.replace('text-slate-100', 'text-slate-500');
-      }
+      btns.forEach((btn, idx) => {
+        if (idx === pageIndex) {
+          btn.classList.remove('text-slate-500');
+          btn.classList.add('text-slate-100');
+        } else {
+          btn.classList.remove('text-slate-100');
+          btn.classList.add('text-slate-500');
+        }
+      });
+    };
+
+    window.openNewRoutineFlow = function() {
+      switchPage(0);
+      selectQuickRepeat('daily');
+      setTimeout(() => document.getElementById('quickTitle').focus(), 200);
     };
 
     let touchStartX = 0;
@@ -895,6 +1170,7 @@
     document.addEventListener('touchstart', e => {
       if (!document.getElementById('settingsModal').classList.contains('hidden')) return;
       if (!document.getElementById('focusTimerOverlay').classList.contains('hidden')) return;
+      if (!document.getElementById('editTaskModal').classList.contains('hidden')) return;
       touchStartX = e.changedTouches[0].screenX;
       touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
@@ -902,11 +1178,12 @@
     document.addEventListener('touchend', e => {
       if (!document.getElementById('settingsModal').classList.contains('hidden')) return;
       if (!document.getElementById('focusTimerOverlay').classList.contains('hidden')) return;
+      if (!document.getElementById('editTaskModal').classList.contains('hidden')) return;
       const dx = e.changedTouches[0].screenX - touchStartX;
       const dy = e.changedTouches[0].screenY - touchStartY;
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx < 0 && currentPage === 0) switchPage(1);
-        if (dx > 0 && currentPage === 1) switchPage(0);
+        if (dx < 0 && currentPage < 2) switchPage(currentPage + 1);
+        if (dx > 0 && currentPage > 0) switchPage(currentPage - 1);
       }
     }, { passive: true });
 
@@ -1010,7 +1287,6 @@
       document.getElementById('notifyEnabled').checked = notifySettings.enabled;
       document.getElementById('notifyHour').value = String(notifySettings.hour);
       document.getElementById('notifyMinute').value = String(notifySettings.minute || 0);
-      document.getElementById('notifyScope').value = notifySettings.scope;
       selectNotifyFreq(notifySettings.frequency, false);
 
       renderColorPicker();
@@ -1075,12 +1351,9 @@
       detailBox.classList.remove('opacity-40', 'pointer-events-none');
       const hour = String(document.getElementById('notifyHour').value).padStart(2, '0');
       const minute = String(document.getElementById('notifyMinute').value).padStart(2, '0');
-      const scope = document.getElementById('notifyScope').value;
-
       const freqMap = { daily: '毎日', weekdays: '平日のみ（月〜金）', every_2_days: '隔日（2日おき）', weekly_mon: '毎週月曜日' };
-      const scopeMap = { today_only: '今日が期日のタスク', today_tomorrow: '今日・明日が期日のタスク', all_active: '未完了のすべてのタスク' };
 
-      summaryEl.textContent = `${freqMap[tempNotifyFreq]} ${hour}:${minute} きっかりに「${scopeMap[scope]}」をLINEへ送信`;
+      summaryEl.textContent = `${freqMap[tempNotifyFreq]} ${hour}:${minute} きっかりに「今日のタスク・明日のタスク」をLINEへ送信`;
     };
 
     window.saveNotificationSettings = function() {
@@ -1089,7 +1362,7 @@
         frequency: tempNotifyFreq,
         hour: Number(document.getElementById('notifyHour').value),
         minute: Number(document.getElementById('notifyMinute').value),
-        scope: document.getElementById('notifyScope').value
+        scope: 'today_tomorrow'
       };
       localStorage.setItem('taskflow_notify_v3', JSON.stringify(notifySettings));
       closeSettingsModal();
@@ -1200,8 +1473,15 @@
             <div class="relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${style.cardBg} hover:border-amber-500/60 transition-all group">
               <div class="absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}"></div>
               
-              <!-- カード本体タップで集中タイマー起動 -->
-              <div onclick="startFocusTimerForTask('${task.id}')" class="min-w-0 flex-1 pl-1 pr-1.5 cursor-pointer">
+              <!-- 短押しでタイマー起動 / 長押しで編集モーダル起動 -->
+              <div
+                onpointerdown="handleTaskPressStart(event, '${task.id}')"
+                onpointermove="handleTaskPressMove(event)"
+                onpointerup="handleTaskPressEnd(event, '${task.id}')"
+                onpointercancel="handleTaskPressCancel()"
+                oncontextmenu="event.preventDefault(); openEditTaskModal('${task.id}')"
+                class="min-w-0 flex-1 pl-1 pr-1.5 cursor-pointer"
+              >
                 <div class="text-xs font-semibold text-slate-100 group-hover:text-amber-300 truncate leading-snug transition-colors">${escapeHtml(task.title)}</div>
                 <div class="flex items-center space-x-1 mt-0.5">
                   <span class="text-[9px] font-bold px-1.5 py-0.2 rounded ${isUrgent ? 'bg-rose-600 text-white' : style.badge}">
@@ -1285,101 +1565,158 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(task => {
-        const catInfo = getCategoryInfo(task.category);
-        const style = catInfo.theme;
-        const hasRepeat = task.repeat && task.repeat !== 'none';
-        const hasDetails = (task.memo && task.memo.trim()) || (task.url && task.url.trim());
-        const isExpanded = expandedTaskIds.has(task.id);
+      listEl.innerHTML = filtered.map(task => renderTaskRowCard(task)).join('');
+    }
+
+    // ルーティン（周期別一覧）描画
+    function renderRoutineList() {
+      const container = document.getElementById('routineListContainer');
+      const routineTasks = tasks.filter(t => !t.completed && t.repeat && t.repeat !== 'none');
+      document.getElementById('routineBadge').textContent = routineTasks.length;
+
+      const groups = [
+        { key: 'daily', title: '毎日', desc: '完了すると翌日分を自動生成' },
+        { key: 'weekly', title: '毎週', desc: '完了すると1週間後分を自動生成' },
+        { key: 'monthly', title: '毎月', desc: '完了すると翌月分を自動生成' }
+      ];
+
+      container.innerHTML = groups.map(group => {
+        const items = routineTasks
+          .filter(t => t.repeat === group.key)
+          .sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
 
         return `
-          <div class="relative overflow-hidden bg-slate-900 rounded-lg border border-slate-800 shadow-sm ${task.completed ? 'opacity-45' : ''}">
-            <div class="absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}"></div>
-            <div class="p-3 pl-4 flex items-start justify-between">
-              <div class="flex items-start space-x-3 flex-1 min-w-0 pr-2">
-                <input
-                  type="checkbox"
-                  ${task.completed ? 'checked' : ''}
-                  onchange="toggleComplete('${task.id}')"
-                  class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 text-slate-100 focus:ring-slate-400 cursor-pointer"
-                >
-                <div class="min-w-0 flex-1">
-                  <div onclick="startFocusTimerForTask('${task.id}')" class="text-sm font-medium cursor-pointer hover:text-amber-300 transition-colors ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'} break-words">
-                    ${escapeHtml(task.title)}
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px]">
-                    <span class="px-1.5 py-0.5 rounded font-semibold ${style.badge}">${escapeHtml(catInfo.label)}</span>
-                    ${task.dueDate ? `<span class="text-slate-400 font-mono">期日: ${task.dueDate}</span>` : ''}
-                    ${hasRepeat ? `
-                      <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-medium">
-                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>${REPEAT_LABELS[task.repeat]}</span>
-                      </span>
-                    ` : ''}
-                    ${!task.completed ? `
-                      <button
-                        type="button"
-                        onclick="startFocusTimerForTask('${task.id}')"
-                        class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/70 text-amber-300 border border-amber-700/60 transition-colors"
-                      >
-                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>集中タイマー</span>
-                      </button>
-                    ` : ''}
-                    ${hasDetails ? `
-                      <button
-                        type="button"
-                        onclick="toggleTaskExpand('${task.id}')"
-                        class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
-                      >
-                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>${isExpanded ? '詳細を閉じる' : 'メモ・リンクを表示'}</span>
-                      </button>
-                    ` : ''}
-                  </div>
-
-                  ${hasDetails && isExpanded ? `
-                    <div class="mt-2.5 p-2.5 bg-slate-950 rounded-md border border-slate-800 space-y-2 text-xs">
-                      ${task.memo ? `<p class="text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(task.memo)}</p>` : ''}
-                      ${task.url ? `
-                        <a
-                          href="${escapeHtml(task.url)}"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="inline-flex items-center space-x-1.5 text-sky-400 hover:text-sky-300 underline font-mono text-[11px] break-all"
-                        >
-                          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                          </svg>
-                          <span>${escapeHtml(task.url)}</span>
-                        </a>
-                      ` : ''}
-                    </div>
-                  ` : ''}
-                </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center space-x-2">
+                <span class="w-1.5 h-3.5 rounded-full bg-slate-200"></span>
+                <h3 class="text-xs font-bold text-slate-100">${group.title}</h3>
+                <span class="text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700 px-1.5 py-0.2 rounded">${items.length}</span>
               </div>
-
-              <button onclick="deleteTask('${task.id}')" class="text-slate-500 hover:text-rose-400 p-1 transition-colors shrink-0" title="削除">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+              <span class="text-[10px] text-slate-500">${group.desc}</span>
             </div>
+
+            ${items.length > 0 ? `
+              <div class="space-y-2">
+                ${items.map(task => renderTaskRowCard(task)).join('')}
+              </div>
+            ` : `
+              <div class="py-4 px-3 rounded-lg border border-dashed border-slate-800 bg-slate-900/30 text-center text-[11px] text-slate-500">
+                ${group.title}のルーティンは登録されていません
+              </div>
+            `}
           </div>
         `;
       }).join('');
     }
 
+    // 一覧・ルーティン共通のタスク行カードHTML生成
+    function renderTaskRowCard(task) {
+      const catInfo = getCategoryInfo(task.category);
+      const style = catInfo.theme;
+      const hasRepeat = task.repeat && task.repeat !== 'none';
+      const hasDetails = (task.memo && task.memo.trim()) || (task.url && task.url.trim());
+      const isExpanded = expandedTaskIds.has(task.id);
+
+      return `
+        <div class="relative overflow-hidden bg-slate-900 rounded-lg border border-slate-800 shadow-sm ${task.completed ? 'opacity-45' : ''}">
+          <div class="absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}"></div>
+          <div class="p-3 pl-4 flex items-start justify-between">
+            <div class="flex items-start space-x-3 flex-1 min-w-0 pr-2">
+              <input
+                type="checkbox"
+                ${task.completed ? 'checked' : ''}
+                onchange="toggleComplete('${task.id}')"
+                class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 text-slate-100 focus:ring-slate-400 cursor-pointer"
+              >
+              <div class="min-w-0 flex-1">
+                <div
+                  onpointerdown="handleTaskPressStart(event, '${task.id}')"
+                  onpointermove="handleTaskPressMove(event)"
+                  onpointerup="handleTaskPressEnd(event, '${task.id}')"
+                  onpointercancel="handleTaskPressCancel()"
+                  oncontextmenu="event.preventDefault(); openEditTaskModal('${task.id}')"
+                  class="text-sm font-medium cursor-pointer hover:text-amber-300 transition-colors ${task.completed ? 'line-through text-slate-500' : 'text-slate-100'} break-words"
+                >
+                  ${escapeHtml(task.title)}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px]">
+                  <span class="px-1.5 py-0.5 rounded font-semibold ${style.badge}">${escapeHtml(catInfo.label)}</span>
+                  ${task.dueDate ? `<span class="text-slate-400 font-mono">期日: ${task.dueDate}</span>` : ''}
+                  ${hasRepeat ? `
+                    <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-medium">
+                      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      <span>${REPEAT_LABELS[task.repeat]}</span>
+                    </span>
+                  ` : ''}
+                  ${!task.completed ? `
+                    <button
+                      type="button"
+                      onclick="startFocusTimerForTask('${task.id}')"
+                      class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/70 text-amber-300 border border-amber-700/60 transition-colors"
+                    >
+                      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span>タイマー</span>
+                    </button>
+                  ` : ''}
+                  <button
+                    type="button"
+                    onclick="openEditTaskModal('${task.id}')"
+                    class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                  >
+                    <span>編集</span>
+                  </button>
+                  ${hasDetails ? `
+                    <button
+                      type="button"
+                      onclick="toggleTaskExpand('${task.id}')"
+                      class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                    >
+                      <span>${isExpanded ? '詳細を閉じる' : 'メモ・リンク'}</span>
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${hasDetails && isExpanded ? `
+                  <div class="mt-2.5 p-2.5 bg-slate-950 rounded-md border border-slate-800 space-y-2 text-xs">
+                    ${task.memo ? `<p class="text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(task.memo)}</p>` : ''}
+                    ${task.url ? `
+                      <a
+                        href="${escapeHtml(task.url)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center space-x-1.5 text-sky-400 hover:text-sky-300 underline font-mono text-[11px] break-all"
+                      >
+                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                        <span>${escapeHtml(task.url)}</span>
+                      </a>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <button onclick="deleteTask('${task.id}')" class="text-slate-500 hover:text-rose-400 p-1 transition-colors shrink-0" title="削除">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderAll() {
       renderPriorityGrid();
       renderFullList();
+      renderRoutineList();
     }
 
     function saveAndSync(toastMsg) {
@@ -1509,18 +1846,29 @@
       });
     });
 
+    // LINE共有ボタン（ご指定の「■今日のタスク / ■明日のタスク（タスク名のみ）」フォーマット）
     document.getElementById('shareLineBtn').addEventListener('click', () => {
+      const today = getDateOffsetString(0);
+      const tomorrow = getDateOffsetString(1);
       const active = tasks.filter(t => !t.completed);
-      if (active.length === 0) {
-        showToast('未完了のタスクはありません');
-        return;
+
+      const todayTasks = active.filter(t => t.dueDate && t.dueDate <= today);
+      const tomorrowTasks = active.filter(t => t.dueDate === tomorrow);
+
+      let msg = '■今日のタスク\n';
+      if (todayTasks.length > 0) {
+        todayTasks.forEach(t => { msg += `・${t.title}\n`; });
+      } else {
+        msg += '・なし\n';
       }
-      let msg = '【TaskFlow 3.2 タスク一覧】\n';
-      active.forEach(t => {
-        const cat = getCategoryInfo(t.category).label;
-        const rep = (t.repeat && t.repeat !== 'none') ? ` [${REPEAT_LABELS[t.repeat]}]` : '';
-        msg += `・[${cat}] ${t.title}${t.dueDate ? ` (${t.dueDate})` : ''}${rep}\n`;
-      });
+
+      msg += '■明日のタスク\n';
+      if (tomorrowTasks.length > 0) {
+        tomorrowTasks.forEach(t => { msg += `・${t.title}\n`; });
+      } else {
+        msg += '・なし\n';
+      }
+
       window.open(`https://line.me/R/msg/text/?${encodeURIComponent(msg.trim())}`, '_blank');
     });
 
