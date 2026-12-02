@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TaskFlow 3.4</title>
+  <title>TaskFlow 3.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <meta name="theme-color" content="#020617">
   <style>
@@ -46,7 +46,7 @@
       <div class="w-6 h-6 rounded bg-slate-100 text-slate-950 flex items-center justify-center text-[10px] font-bold tracking-widest">TF</div>
       <div class="flex items-baseline space-x-1.5">
         <h1 class="text-sm font-bold text-slate-100 tracking-tight">TaskFlow</h1>
-        <span class="text-[10px] font-mono font-semibold text-slate-400">3.4</span>
+        <span class="text-[10px] font-mono font-semibold text-slate-400">3.5</span>
       </div>
     </div>
 
@@ -238,7 +238,7 @@
     <section class="page-view flex flex-col bg-slate-950">
       
       <!-- 検索 & フィルターエリア -->
-      <div class="bg-slate-900 border-b border-slate-800 px-3.5 pt-2.5 pb-3 space-y-2.5 sticky top-0 z-10">
+      <div class="bg-slate-900 border-b border-slate-800 px-3.5 pt-2.5 pb-3 space-y-2 sticky top-0 z-10">
         
         <!-- リアルタイムキーワード検索バー -->
         <div class="relative flex items-center">
@@ -267,15 +267,20 @@
 
         <!-- 期間フィルター -->
         <div class="flex space-x-1.5 overflow-x-auto no-scrollbar text-xs">
-          <button class="f-date-btn px-3 py-1 rounded-md font-semibold bg-slate-100 text-slate-950" data-date="all">すべて</button>
-          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400" data-date="today">今日</button>
-          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400" data-date="tomorrow">明日</button>
-          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400" data-date="week">今週</button>
-          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400" data-date="month">今月</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-semibold bg-slate-100 text-slate-950 shrink-0" data-date="all">すべて</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="today">今日</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="tomorrow">明日</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="week">今週</button>
+          <button class="f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0" data-date="month">今月</button>
         </div>
 
         <!-- カテゴリフィルター（動的生成） -->
         <div id="filterCatGroup" class="flex space-x-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
+
+        <!-- クライアント絞り込みタブ（動的生成） -->
+        <div id="filterClientRow" class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar text-[11px] pt-0.5 border-t border-slate-800/80">
+          <!-- JSで「クライアント: 全件 / 川重 / MCO / UG / 村田 / 事務 / その他」を描画 -->
+        </div>
       </div>
 
       <!-- 一覧リスト -->
@@ -324,7 +329,6 @@
   <div id="editTaskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-[2px]">
     <div class="bg-slate-900 w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col max-h-[90dvh]">
       
-      <!-- モーダルヘッダー -->
       <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
         <div class="flex items-center space-x-2">
           <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -339,11 +343,9 @@
         </button>
       </div>
 
-      <!-- 編集フォーム -->
       <form id="editTaskForm" class="p-4 overflow-y-auto space-y-4">
         <input type="hidden" id="editTaskId">
 
-        <!-- タイトル -->
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1.5">タスク名</label>
           <input
@@ -354,7 +356,6 @@
           >
         </div>
 
-        <!-- カテゴリ -->
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1.5">カテゴリ</label>
           <div id="editCatGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
@@ -366,7 +367,6 @@
           <div id="editClientGroup" class="flex flex-wrap gap-1.5 text-[11px]"></div>
         </div>
 
-        <!-- 終了期日 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-[11px] font-bold text-slate-300">終了期日</label>
@@ -383,7 +383,6 @@
           >
         </div>
 
-        <!-- 繰り返し（ルーティン）設定 -->
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1.5">繰り返し設定</label>
           <div id="editRepeatGroup" class="grid grid-cols-4 gap-1.5 text-[11px]">
@@ -394,7 +393,6 @@
           </div>
         </div>
 
-        <!-- 詳細メモ -->
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1.5">詳細メモ</label>
           <textarea
@@ -405,7 +403,6 @@
           ></textarea>
         </div>
 
-        <!-- 参考URL -->
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1.5">参考URL</label>
           <input
@@ -416,7 +413,6 @@
           >
         </div>
 
-        <!-- アクションボタン -->
         <div class="pt-2 flex items-center space-x-2">
           <button
             type="button"
@@ -439,7 +435,6 @@
   <!-- ==================== フォーカス・ポモドーロタイマー画面（長押しで起動） ==================== -->
   <div id="focusTimerOverlay" class="fixed inset-0 z-50 hidden flex-col justify-between bg-black text-slate-100">
     
-    <!-- 上部ナビゲーションバー -->
     <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-900">
       <button
         type="button"
@@ -452,7 +447,6 @@
         <span>タスク一覧</span>
       </button>
 
-      <!-- 右上タブ：5分単位で時間変更 -->
       <div class="relative flex items-center">
         <select
           id="timerDurationSelect"
@@ -479,7 +473,6 @@
       </div>
     </div>
 
-    <!-- 中央：円形プログレスリング ＆ タスク名・カウントダウン表示 -->
     <div class="flex-1 flex flex-col items-center justify-center px-6">
       <div class="relative w-[308px] h-[308px] sm:w-[336px] sm:h-[336px] flex items-center justify-center">
         
@@ -548,7 +541,6 @@
       </div>
     </div>
 
-    <!-- 下部情報カード ＆ タスク完了アクション -->
     <div class="px-5 pb-8 pt-2 max-w-md w-full mx-auto space-y-3">
       <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-2xl divide-y divide-zinc-800/80 text-xs">
         <div class="px-4 py-3 flex items-center justify-between">
@@ -731,7 +723,7 @@
         <div id="settingsPanelClients" class="hidden space-y-5">
           <div>
             <h3 class="text-xs font-bold text-slate-300 mb-1">クライアントを追加</h3>
-            <p class="text-[10px] text-slate-400 mb-2">「仕事タスク」選択時に表示される候補リストを編集します</p>
+            <p class="text-[10px] text-slate-400 mb-2">「仕事タスク」選択時および一覧の絞り込みタブに表示されます</p>
             <form id="addClientForm" class="flex space-x-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
               <input
                 type="text"
@@ -824,7 +816,9 @@
     function saveClients() {
       localStorage.setItem('taskflow_clients_v3', JSON.stringify(clients));
       if (!clients.includes(selectedQuickClient)) selectedQuickClient = clients[0] || '';
+      if (filterClient !== 'all' && !clients.includes(filterClient)) filterClient = 'all';
       renderClientControls();
+      renderFilterClientRow();
       renderSettingsClientList();
       renderAll();
     }
@@ -856,6 +850,7 @@
     let selectedNewCatColor = 'blue';
     let filterDate = 'all';
     let filterCat = 'all';
+    let filterClient = 'all';
     let searchKeyword = '';
     let expandedTaskIds = new Set();
     let syncTimeout = null;
@@ -909,7 +904,7 @@
       }
     };
 
-    // ==================== クライアント選択UI制御 ====================
+    // ==================== クライアント選択UI制御（入力フォーム & 一覧絞り込み） ====================
     function renderClientControls() {
       const quickSection = document.getElementById('quickClientSection');
       const quickGroup = document.getElementById('quickClientGroup');
@@ -931,9 +926,53 @@
       }
     }
 
+    function renderFilterClientRow() {
+      const row = document.getElementById('filterClientRow');
+      const allActive = filterClient === 'all';
+
+      let html = `
+        <span class="text-[10px] font-semibold text-blue-300/90 shrink-0 pr-0.5">クライアント:</span>
+        <button
+          type="button"
+          onclick="selectFilterClient('all')"
+          class="px-2.5 py-1 rounded-md shrink-0 transition-colors ${allActive ? 'font-semibold bg-blue-600 text-white' : 'font-medium bg-slate-800/90 text-slate-400 hover:text-slate-200'}"
+        >
+          すべて
+        </button>
+      `;
+
+      html += clients.map(clientName => {
+        const active = filterClient === clientName;
+        return `
+          <button
+            type="button"
+            onclick="selectFilterClient('${escapeHtml(clientName)}')"
+            class="px-2.5 py-1 rounded-md shrink-0 transition-colors ${active ? 'font-semibold bg-blue-600 text-white' : 'font-medium bg-slate-800/90 text-slate-400 hover:text-slate-200'}"
+          >
+            ${escapeHtml(clientName)}
+          </button>
+        `;
+      }).join('');
+
+      row.innerHTML = html;
+    }
+
     window.selectQuickClient = function(clientName) {
       selectedQuickClient = clientName;
       renderClientControls();
+    };
+
+    window.selectFilterClient = function(clientName) {
+      filterClient = clientName;
+      if (clientName !== 'all' && filterCat !== 'all' && !isWorkTaskCategory(filterCat)) {
+        const workCat = categories.find(c => isWorkTaskCategory(c.id));
+        if (workCat) {
+          filterCat = workCat.id;
+          renderCategoryControls();
+        }
+      }
+      renderFilterClientRow();
+      renderFullList();
     };
 
     // ==================== タスク編集モーダル制御 ====================
@@ -1398,6 +1437,10 @@
 
     window.selectFilterCategory = function(catId) {
       filterCat = catId;
+      if (catId !== 'all' && !isWorkTaskCategory(catId)) {
+        filterClient = 'all';
+        renderFilterClientRow();
+      }
       renderCategoryControls();
       renderFullList();
     };
@@ -1598,7 +1641,6 @@
       showToast('項目を初期設定に戻しました');
     };
 
-    // クライアント設定一覧・追加・削除・リセット
     function renderSettingsClientList() {
       const list = document.getElementById('settingsClientList');
       list.innerHTML = clients.map((clientName, index) => {
@@ -1681,7 +1723,6 @@
             <div class="relative overflow-hidden flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${style.cardBg} hover:border-slate-500/80 transition-all group">
               <div class="absolute left-0 top-0 bottom-0 w-1 ${style.accentBar}"></div>
               
-              <!-- 短押しで編集モーダル起動 / 長押し（右クリック）で集中タイマー起動 -->
               <div
                 onpointerdown="handleTaskPressStart(event, '${task.id}')"
                 onpointermove="handleTaskPressMove(event)"
@@ -1705,7 +1746,6 @@
                 </div>
               </div>
 
-              <!-- 完了チェックボタン -->
               <button
                 onclick="toggleComplete('${task.id}')"
                 title="完了にする"
@@ -1737,6 +1777,11 @@
       const filtered = tasks.filter(t => {
         if (!showCompleted && t.completed) return false;
         if (filterCat !== 'all' && t.category !== filterCat) return false;
+
+        // クライアントタブでの絞り込み
+        if (filterClient !== 'all') {
+          if (!isWorkTaskCategory(t.category) || t.client !== filterClient) return false;
+        }
 
         if (searchKeyword) {
           const catLabel = getCategoryInfo(t.category).label.toLowerCase();
@@ -2038,9 +2083,9 @@
     document.querySelectorAll('.f-date-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.f-date-btn').forEach(b => {
-          b.className = 'f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400';
+          b.className = 'f-date-btn px-3 py-1 rounded-md font-medium bg-slate-800 text-slate-400 shrink-0';
         });
-        btn.className = 'f-date-btn px-3 py-1 rounded-md font-semibold bg-slate-100 text-slate-950';
+        btn.className = 'f-date-btn px-3 py-1 rounded-md font-semibold bg-slate-100 text-slate-950 shrink-0';
         filterDate = btn.dataset.date;
         renderFullList();
       });
@@ -2075,6 +2120,7 @@
     document.getElementById('quickDueDate').value = getDateOffsetString(0);
     renderCategoryControls();
     renderClientControls();
+    renderFilterClientRow();
     renderAll();
   </script>
 </body>
